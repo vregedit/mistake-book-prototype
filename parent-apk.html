@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>错题本家长端 · 下载安装</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#EEECE6;color:#1F2937;
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ display:flex;align-items:center;justify-content:center;padding:24px}
+.card{width:min(420px,100%);background:#fff;border:1px solid #E2E0DA;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 12px 40px rgba(15,23,42,.08)}
+.icon{width:56px;height:56px;border-radius:14px;background:#1E3A5F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 16px}
+h1{margin:0 0 6px;font-size:20px;color:#1E3A5F}
+.sub{margin:0 0 22px;font-size:12.5px;color:#9CA3AF}
+a.dl{display:block;background:#1E3A5F;color:#fff;text-decoration:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;margin-bottom:18px;cursor:pointer}
+ol{text-align:left;font-size:12.5px;color:#4B5563;line-height:1.9;padding-left:20px;margin:0}
+.tip{margin-top:16px;font-size:11px;color:#9CA3AF;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">&#10010;</div>
+  <h1>错题本家长端</h1>
+  <p class="sub">安卓安装包 · 4.0 MB · v1.0</p>
+  <a class="dl" id="dl">下载 APK 安装包</a>
+  <ol>
+    <li>点上面按钮，下载完成后点开安装包</li>
+    <li>如提示「未知来源」，请允许本机安装</li>
+    <li>打开 App 后用邮箱验证码登录，即可拍照上传错题</li>
+  </ol>
+  <p class="tip">需要联网使用。App 内加载的是已上线的家长端，拍照后自动同步到孩子端。</p>
+</div>
+<script>
+var PARTS = ['apk-part-1.txt','apk-part-2.txt','apk-part-3.txt','apk-part-4.txt','apk-part-5.txt','apk-part-6.txt','apk-part-7.txt','apk-part-8.txt','apk-part-9.txt','apk-part-10.txt'];
+var link = document.getElementById('dl');
+link.addEventListener('click', function(){
+  link.textContent = '正在拼装安装包…';
+  Promise.all(PARTS.map(function(p){ return fetch(p).then(function(r){ return r.text(); }); }))
+    .then(function(arr){
+      var b64 = arr.join('');
+      var bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([bytes], {type:'application/vnd.android.package-archive'}));
+      var a = document.createElement('a');
+      a.href = url; a.download = '错题本家长端.apk';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 30000);
+      link.textContent = '下载 APK 安装包';
+    })
+    .catch(function(e){ link.textContent = '下载失败：' + e.message; });
+});
+</script>
+</body>
+</html>
