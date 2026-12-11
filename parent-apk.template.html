@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>错题本家长端 · 下载安装</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#EEECE6;color:#1F2937;
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:min(440px,100%);background:#fff;border:1px solid #E2E0DA;border-radius:18px;padding:26px 22px;text-align:center;box-shadow:0 12px 40px rgba(15,23,42,.08)}
+.icon{width:56px;height:56px;border-radius:14px;background:#1E3A5F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 14px}
+h1{margin:0 0 6px;font-size:20px;color:#1E3A5F}
+.sub{margin:0 0 18px;font-size:12.5px;color:#9CA3AF}
+a.dl,button.dl{display:block;width:100%;background:#1E3A5F;color:#fff;border:none;text-decoration:none;border-radius:12px;padding:15px;font-size:15px;font-weight:700;margin-bottom:10px;font-family:inherit}
+a.dl.busy{background:#93A2B5}
+a.dl.err{background:#B45309}
+a.dl.ready{background:#1E3A5F;box-shadow:0 6px 16px rgba(30,58,95,.28)}
+button.alt{display:block;width:100%;background:#fff;color:#1E3A5F;border:1px solid #CBD5E1;border-radius:12px;padding:12px;font-size:13.5px;font-weight:600;font-family:inherit;margin-bottom:16px}
+ol{text-align:left;font-size:12.5px;color:#4B5563;line-height:1.9;padding-left:20px;margin:0}
+.tip{margin-top:14px;font-size:11px;color:#9CA3AF;line-height:1.7}
+.warn{display:none;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;border-radius:12px;padding:14px;font-size:13px;line-height:1.7;text-align:left;margin-bottom:16px}
+.warn b{display:block;font-size:14px;margin-bottom:4px}
+.warn .steps{margin:6px 0 0;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;align-items:center;justify-content:center;padding:20px}
+.mask .box{background:#fff;border-radius:16px;padding:24px 22px;width:min(400px,100%);text-align:center}
+.mask .box h2{margin:0 0 10px;font-size:17px;color:#1E3A5F}
+.mask .box p{margin:0;font-size:13px;color:#4B5563;line-height:1.8;text-align:left}
+.mask .box code{display:block;background:#F3F4F6;border-radius:8px;padding:10px;font-size:11px;word-break:break-all;margin-top:10px;color:#374151}
+.mask .box button{margin-top:14px;width:100%;padding:12px;background:#1E3A5F;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;font-family:inherit}
+.mask .box .close{margin-top:8px;background:transparent;color:#6B7280;font-weight:500}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">&#10010;</div>
+  <h1>错题本家长端</h1>
+  <p class="sub">安卓安装包 · 4.0 MB · v1.0</p>
+
+  <div class="warn" id="warn">
+    <b>请先在浏览器里打开本页</b>
+    微信 / QQ 内置浏览器无法直接下载安装包。请点右上角 <b>···</b> 菜单，选择 <b>「在浏览器中打开」</b>，然后重新点下载。
+    <ol class="steps">
+      <li>点右上角「···」或「更多」</li>
+      <li>选「在浏览器中打开」/「用浏览器打开」</li>
+      <li>在新页面点「下载 APK 安装包」</li>
+    </ol>
+  </div>
+
+  <a class="dl busy" id="dl">正在准备安装包… 0/10</a>
+  <button class="alt" id="alt">复制下载页链接（用浏览器打开）</button>
+  <ol>
+    <li>点「下载 APK 安装包」，等下载完成</li>
+    <li>点开安装包，提示「未知来源」时选允许</li>
+    <li>打开 App 后用邮箱验证码登录，即可拍照上传错题</li>
+  </ol>
+  <p class="tip">需要联网使用。App 内加载的是已上线的家长端，拍照后自动同步到孩子端。</p>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="mask" id="mask">
+  <div class="box">
+    <h2>请用浏览器打开本页</h2>
+    <p>当前是微信 / QQ 内置浏览器，系统不允许直接下载安装 APK。<br>请点右上角「···」→「在浏览器中打开」，再点下载。</p>
+    <code id="copyUrl2"></code>
+    <button id="copyBtn2">复制下载页链接</button>
+    <button class="close" id="closeMask">我知道了</button>
+  </div>
+</div>
+
+<script>
+var PARTS = ['apk-part-1.txt','apk-part-2.txt','apk-part-3.txt','apk-part-4.txt','apk-part-5.txt','apk-part-6.txt','apk-part-7.txt','apk-part-8.txt','apk-part-9.txt','apk-part-10.txt'];
+var ua = navigator.userAgent || '';
+var inApp = /MicroMessenger|QQ\/|Weibo|DingTalk|baiduboxapp|QQBrowser|UCBrowser/i.test(ua);
+var isAndroid = /Android/i.test(ua);
+var dl = document.getElementById('dl');
+var toastEl = document.getElementById('toast');
+var mask = document.getElementById('mask');
+var pageUrl = location.href.split('#')[0];
+document.getElementById('copyUrl2').textContent = pageUrl;
+
+var blobReady = null;
+
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+}
+function setBtn(text, cls){ dl.textContent = text; dl.className = 'dl ' + (cls||''); }
+
+if (inApp) document.getElementById('warn').style.display = 'block';
+
+function fetchPart(p, retry){
+  return fetch(p, {cache:'force-cache'}).then(function(r){
+    if (!r.ok) throw new Error('分片 ' + p + ' 返回 ' + r.status);
+    return r.text();
+  }).catch(function(e){
+    if ((retry||0) < 2) return new Promise(function(res){ setTimeout(res, 700); }).then(function(){ return fetchPart(p, (retry||0)+1); });
+    throw e;
+  });
+}
+
+function prepare(){
+  var done = 0;
+  setBtn('正在准备安装包… 0/' + PARTS.length, 'busy');
+  Promise.all(PARTS.map(function(p){
+    return fetchPart(p, 0).then(function(t){
+      done++; setBtn('正在准备安装包… ' + done + '/' + PARTS.length, 'busy');
+      return t;
+    });
+  })).then(function(arr){
+    var b64 = arr.join('');
+    if (b64.length < 1000000) throw new Error('安装包数据不完整');
+    var bin;
+    try { bin = atob(b64); } catch(e){ throw new Error('安装包解码失败'); }
+    var bytes = new Uint8Array(bin.length);
+    for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    blobReady = new Blob([bytes], {type:'application/vnd.android.package-archive'});
+    if (inApp) setBtn('请在浏览器中打开后再下载', 'ready');
+    else setBtn('下载 APK 安装包（4.0 MB）', 'ready');
+  }).catch(function(e){
+    setBtn('准备失败：' + e.message + ' · 点此重试', 'err');
+  });
+}
+
+dl.addEventListener('click', function(e){
+  e.preventDefault();
+  if (inApp){ mask.style.display = 'flex'; return; }
+  if (dl.classList.contains('err')){ setBtn('正在准备安装包… 0/' + PARTS.length, 'busy'); prepare(); return; }
+  if (!blobReady){ toast('安装包还在准备中，请稍等片刻'); return; }
+  var url = URL.createObjectURL(blobReady);
+  var a = document.createElement('a');
+  a.href = url; a.download = '错题本家长端.apk';
+  a.style.display = 'none';
+  document.body.appendChild(a); a.click(); a.remove();
+  if (isAndroid) setTimeout(function(){ try{ window.location.href = url; }catch(err){} }, 500);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
+  toast('已开始下载，请到通知栏查看');
+});
+
+function copyLink(){
+  var text = pageUrl;
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast('链接已复制，粘贴到浏览器打开'); })
+      .catch(function(){ fallbackCopy(text); });
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  var ta = document.createElement('textarea'); ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('链接已复制，粘贴到浏览器打开'); }
+  catch(e){ toast('请长按下面链接复制'); }
+  document.body.removeChild(ta);
+}
+document.getElementById('alt').addEventListener('click', copyLink);
+document.getElementById('copyBtn2').addEventListener('click', copyLink);
+document.getElementById('closeMask').addEventListener('click', function(){ mask.style.display = 'none'; });
+
+// 微信/QQ 内置浏览器不必浪费流量拼装分片，直接给引导
+if (inApp){
+  setBtn('请在浏览器中打开后再下载', 'ready');
+} else {
+  prepare();
+}
+</script>
+</body>
+</html>
