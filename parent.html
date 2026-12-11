@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>错题大作战 · 家长助手</title>
+  <style>
+    /* =========================================================================
+       1. 设计系统与主题变量（深空蓝 + 薄荷绿 + 暖琥珀色点缀，100% 离线零外部依赖）
+    ========================================================================= */
+    :root {
+      --primary: #1E3A5F;         /* 深空蓝 */
+      --primary-light: #2C5282;
+      --primary-bg: #EBF4FF;
+      --mint: #10B981;            /* 薄荷绿 */
+      --mint-dark: #059669;
+      --mint-bg: #ECFDF5;
+      --amber: #F59E0B;           /* 暖琥珀 */
+      --amber-dark: #D97706;
+      --amber-bg: #FFFBEB;
+      --danger: #EF4444;
+      --danger-bg: #FEF2F2;
+      --bg-page: #F4F7FA;
+      --bg-card: #FFFFFF;
+      --text-main: #1E293B;
+      --text-sub: #64748B;
+      --border: #E2E8F0;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(30, 58, 95, 0.06);
+      --shadow-md: 0 8px 24px rgba(30, 58, 95, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 84px;
+      overscroll-behavior-y: none;
+      user-select: none;
+    }
+
+    /* 通用按钮动效与防误触 */
+    button, .btn {
+      font-family: inherit;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease, background-color 0.15s ease;
+    }
+    button:active, .btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 顶部状态栏 */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--primary) 0%, #274C77 100%);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(30, 58, 95, 0.18);
+    }
+    .header-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #CBD5E1;
+      margin-top: 1px;
+    }
+    .header-badge {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #A7F3D0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 通用卡片 */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* =========================================================================
+       2. Tab 1：极速录入工作台
+    ========================================================================= */
+    .capture-hero {
+      background: linear-gradient(145deg, #FFFFFF 0%, #F0F7FF 100%);
+      border: 2px dashed #93C5FD;
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .capture-hero-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(30, 58, 95, 0.22);
+    }
+    .capture-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn-primary-lg {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 12px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.2);
+    }
+    .btn-mint-lg {
+      background: linear-gradient(135deg, var(--mint) 0%, var(--mint-dark) 100%);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 12px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    /* 快速测试样卷区 */
+    .sample-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .sample-item {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sample-item:active {
+      background: var(--primary-bg);
+      border-color: #93C5FD;
+    }
+
+    /* 录入编辑器面板（上传后展示） */
+    .editor-workspace {
+      display: none;
+    }
+    .editor-workspace.active {
+      display: block;
+    }
+    .canvas-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #F1F5F9;
+      padding: 8px;
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tool-btn {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tool-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .tool-btn.compare-btn {
+      background: var(--amber-bg);
+      color: var(--amber-dark);
+      border-color: #FCD34D;
+    }
+    .tool-btn.compare-btn:active, .tool-btn.compare-btn.holding {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      background: #0F172A;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+      max-height: 52vh;
+      touch-action: none; /* 严防触摸绘制时页面误滚动 */
+    }
+    #editor-canvas {
+      max-width: 100%;
+      max-height: 52vh;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .canvas-tip-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+
+    /* 表单控件 */
+    .form-section {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .subject-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .subj-option {
+      padding: 11px 8px;
+      border-radius: var(--radius-md);
+      background: #F8FAFC;
+      border: 2px solid var(--border);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-sub);
+      text-align: center;
+    }
+    .subj-option.active {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* 多选错因标签 */
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #F8FAFC;
+      color: var(--text-sub);
+      border: 1.5px solid var(--border);
+    }
+    .tag-chip.active {
+      background: var(--mint-bg);
+      color: var(--mint-dark);
+      border-color: var(--mint);
+    }
+
+    /* 易错星级 */
+    .star-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .star-opt {
+      padding: 9px 6px;
+      border-radius: var(--radius-md);
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
+    }
+    .star-opt.active {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber-dark);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      color: var(--text-main);
+      background: #F8FAFC;
+      user-select: text;
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .save-btn-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* =========================================================================
+       3. Tab 2：错题与学情看板 + 列表管理
+    ========================================================================= */
+    .stats-overview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .stat-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .stat-num.mint { color: var(--mint-dark); }
+    .stat-num.amber { color: var(--amber-dark); }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* 三科分布条形图 */
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .bar-lbl {
+      width: 42px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .bar-track {
+      flex: 1;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .bar-val {
+      width: 34px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* 高频错因 Top3 诊断提示框 */
+    .diagnosis-box {
+      background: linear-gradient(135deg, var(--amber-bg) 0%, #FEF3C7 100%);
+      border: 1px solid #FDE68A;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .diag-header {
+      font-size: 12px;
+      font-weight: 800;
+      color: #92400E;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .diag-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .diag-pill {
+      background: #FFFFFF;
+      color: #B45309;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #FCD34D;
+    }
+    .diag-advice {
+      font-size: 12px;
+      color: #78350F;
+      line-height: 1.45;
+    }
+
+    /* 筛选栏 */
+    .filter-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #FFFFFF;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+    .filter-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* 错题列表卡片 */
+    .q-card {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .q-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .q-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge-subj {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .subj-math { background: #E0F2FE; color: #0369A1; }
+    .subj-eng  { background: #F3E8FF; color: #7E22CE; }
+    .subj-chn  { background: #DCFCE7; color: #15803D; }
+    .badge-status {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .st-wrong    { background: var(--danger-bg); color: var(--danger); }
+    .st-review   { background: var(--amber-bg); color: var(--amber-dark); }
+    .st-mastered { background: var(--mint-bg); color: var(--mint-dark); }
+
+    .q-thumb-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #F8FAFC;
+      padding: 6px;
+      border-radius: var(--radius-md);
+    }
+    .q-thumb-box {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #E2E8F0;
+      height: 105px;
+    }
+    .q-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .q-thumb-tag {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .q-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    /* =========================================================================
+       4. Tab 3：数据与同步安全中心
+    ========================================================================= */
+    .storage-meter {
+      background: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .meter-bar {
+      height: 12px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mint) 0%, var(--primary) 100%);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .sync-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sync-action-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      text-align: left;
+    }
+    .sync-action-card.highlight {
+      border-color: var(--mint);
+      background: var(--mint-bg);
+    }
+    .sync-action-card.danger {
+      border-color: #FECACA;
+      background: var(--danger-bg);
+    }
+
+    /* =========================================================================
+       5. 底部三大核心导航栏
+    ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      inset-x: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .nav-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 700;
+      gap: 3px;
+    }
+    .nav-item.active {
+      color: var(--primary);
+      background: var(--primary-bg);
+    }
+    .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    /* =========================================================================
+       6. 全屏详情编辑弹窗 & 导入模式选择弹窗 & Toast/Confirm
+    ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+    .modal-sheet {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: #F8FAFC;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Toast 轻提示 */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 自定义确认框 */
+    .dialog-center {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .dialog-center.open {
+      display: flex;
+    }
+    .dialog-box {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航栏 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">📋</div>
+        <div>
+          <div class="brand-title">错题大作战 · 家长助手</div>
+          <div class="brand-sub">三年级专属 · 极速录入与学情管理</div>
+        </div>
+      </div>
+      <div class="header-badge" id="header-count-badge">
+        <span>📚</span><span id="header-total-num">0</span><span>题</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =====================================================================
+         TAB 1：【极速录入】主工作台
+    ====================================================================== -->
+    <section id="panel-capture" class="tab-panel active">
+      <!-- 初始上传引导区 -->
+      <div id="capture-landing">
+        <div class="capture-hero">
+          <div class="capture-hero-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <h2 style="font-size: 18px; font-weight: 800; color: var(--primary); margin-bottom: 6px;">拍下孩子试卷错题，3步生成盲测卡</h2>
+          <p style="font-size: 13px; color: var(--text-sub); max-width: 320px; margin: 0 auto;">
+            支持一键矩形框选遮挡原卷答案、批量连续拍摄，数据与孩子端完全互通
+          </p>
+
+          <!-- 隐藏的相机与相册输入 -->
+          <input type="file" id="input-camera" accept="image/*" capture="environment" style="display:none" onchange="handleFileUpload(event)" />
+          <input type="file" id="input-album" accept="image/*" style="display:none" onchange="handleFileUpload(event)" />
+
+          <div class="capture-actions">
+            <button class="btn-primary-lg" onclick="document.getElementById('input-camera').click()">
+              <span>📷</span><span>直接拍照录入</span>
+            </button>
+            <button class="btn-mint-lg" onclick="document.getElementById('input-album').click()">
+              <span>🖼️</span><span>从相册选图</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 内置三年级示例试卷体验区 -->
+        <div class="card">
+          <div class="card-title">
+            <span>⚡ 无试卷？点选三年级样卷体验录入</span>
+            <span style="font-size: 11px; color: var(--mint-dark); font-weight: 700;">秒开测试</span>
+          </div>
+          <div class="sample-grid">
+            <button class="sample-item" onclick="loadSampleIntoEditor('math_calc')">
+              <span style="font-size: 22px;">🧮</span>
+              <div>
+                <div style="font-size: 13px; font-weight: 800; color: var(--text-main);">数学 · 竖式计算</div>
+                <div style="font-size: 11px; color: var(--text-sub);">三位数退位减法错题</div>
+              </div>
+            </button>
+            <button class="sample-item" onclick="loadSampleIntoEditor('math_word')">
+              <span style="font-size: 22px;">📐</span>
+              <div>
+                <div style="font-size: 13px; font-weight: 800; color: var(--text-main);">数学 · 应用题</div>
+                <div style="font-size: 11px; color: var(--text-sub);">周长与倍数综合题</div>
+              </div>
+            </button>
+            <button class="sample-item" onclick="loadSampleIntoEditor('eng_sent')">
+              <span style="font-size: 22px;">🔤</span>
+              <div>
+                <div style="font-size: 13px; font-weight: 800; color: var(--text-main);">英语 · 句型选择</div>
+                <div style="font-size: 11px; color: var(--text-sub);">单复数与 be 动词</div>
+              </div>
+            </button>
+            <button class="sample-item" onclick="loadSampleIntoEditor('chn_word')">
+              <span style="font-size: 22px;">📖</span>
+              <div>
+                <div style="font-size: 13px; font-weight: 800; color: var(--text-main);">语文 · 形近字辨析</div>
+                <div style="font-size: 11px; color: var(--text-sub);">组词与偏旁部首易错</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 最近录入快捷预览 -->
+        <div class="card" id="recent-card" style="display:none;">
+          <div class="card-title">
+            <span>🕒 刚刚录入的错题</span>
+            <button onclick="switchTab('analytics')" style="font-size: 12px; color: var(--primary-light); background:none; font-weight:700;">查看全部 →</button>
+          </div>
+          <div id="recent-list"></div>
+        </div>
+      </div>
+
+      <!-- 智能遮挡与框选裁剪画板（上传后激活） -->
+      <div id="capture-editor" class="editor-workspace">
+        <div class="card" style="padding: 12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <span style="font-size:14px; font-weight:800; color:var(--primary);">✨ 步骤1：框选或涂抹遮挡原卷答案</span>
+            <button onclick="cancelEditor()" style="font-size:12px; font-weight:700; color:var(--text-sub); background:#F1F5F9; padding:5px 10px; border-radius:8px;">✕ 取消</button>
+          </div>
+
+          <!-- 画板工具栏：矩形框选 + 涂抹笔刷 + 橡皮擦 + 撤销 + 按住对比原图 -->
+          <div class="canvas-toolbar">
+            <div class="tool-group">
+              <button id="tool-rect" class="tool-btn active" onclick="setEditorTool('rect')">
+                <span>⬜</span><span>框选遮挡</span>
+              </button>
+              <button id="tool-brush" class="tool-btn" onclick="setEditorTool('brush')">
+                <span>🖌️</span><span>涂抹笔</span>
+              </button>
+              <button id="tool-eraser" class="tool-btn" onclick="setEditorTool('eraser')">
+                <span>🧽</span><span>橡皮擦</span>
+              </button>
+            </div>
+            <div class="tool-group">
+              <button class="tool-btn" onclick="undoEditorAction()">
+                <span>↩️</span><span>撤销</span>
+              </button>
+              <button id="btn-hold-compare" class="tool-btn compare-btn">
+                <span>👀</span><span>按住看原图</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 画布区 -->
+          <div class="canvas-stage">
+            <canvas id="editor-canvas"></canvas>
+          </div>
+          <div class="canvas-tip-bar">
+            <span id="editor-mode-hint">💡 提示：在答案区域直接拉出矩形框即可整块遮挡</span>
+            <button onclick="clearAllMasks()" style="background:none; color:var(--danger); font-weight:700; font-size:11px;">清空遮挡</button>
+          </div>
+
+          <!-- 步骤2：结构化标签与易错星级 -->
+          <div style="border-top: 1px dashed var(--border); padding-top: 14px;">
+            <div class="form-section">
+              <div class="form-label"><span>1. 选择所属科目</span></div>
+              <div class="subject-selector" id="ed-subject-group">
+                <button type="button" class="subj-option active" data-val="数学" onclick="selectEditorSubject('数学')">📐 数学</button>
+                <button type="button" class="subj-option" data-val="英语" onclick="selectEditorSubject('英语')">🔤 英语</button>
+                <button type="button" class="subj-option" data-val="语文" onclick="selectEditorSubject('语文')">📖 语文</button>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-label">
+                <span>2. 高频错因诊断（可多选）</span>
+                <span style="font-size:11px; color:var(--text-sub); font-weight:600;">用于生成学情报告</span>
+              </div>
+              <div class="tag-cloud" id="ed-reason-tags">
+                <button type="button" class="tag-chip active" data-tag="计算粗心" onclick="toggleEditorTag(this)">🧮 计算粗心</button>
+                <button type="button" class="tag-chip" data-tag="审题漏条件" onclick="toggleEditorTag(this)">🔍 审题漏条件</button>
+                <button type="button" class="tag-chip" data-tag="概念模糊" onclick="toggleEditorTag(this)">💡 概念模糊</button>
+                <button type="button" class="tag-chip" data-tag="拼写错误" onclick="toggleEditorTag(this)">✍️ 拼写错误</button>
+                <button type="button" class="tag-chip" data-tag="书写不规范" onclick="toggleEditorTag(this)">📏 书写不规范</button>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-label"><span>3. 易错程度星级</span></div>
+              <div class="star-selector" id="ed-star-group">
+                <button type="button" class="star-opt" data-star="1" onclick="selectEditorStar(1)">⭐ 1星 · 偶发粗心</button>
+                <button type="button" class="star-opt active" data-star="2" onclick="selectEditorStar(2)">⭐⭐ 2星 · 需巩固</button>
+                <button type="button" class="star-opt" data-star="3" onclick="selectEditorStar(3)">⭐⭐⭐ 3星 · 顽固重难点</button>
+              </div>
+            </div>
+
+            <div class="form-section" style="margin-bottom: 6px;">
+              <div class="form-label"><span>4. 家长备注 / 解题关键点（选填）</span></div>
+              <input type="text" id="ed-note-input" class="text-input" placeholder="例如：注意单位换算、退位要打点..." />
+            </div>
+
+            <!-- 底部双模式保存按钮 -->
+            <div class="save-btn-row">
+              <button class="btn-mint-lg" onclick="saveCurrentQuestion(true)">
+                <span>📸</span><span>保存并继续拍下一题</span>
+              </button>
+              <button class="btn-primary-lg" onclick="saveCurrentQuestion(false)">
+                <span>✅</span><span>保存并返回</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2：【错题与学情】管理与分析
+    ====================================================================== -->
+    <section id="panel-analytics" class="tab-panel">
+      <!-- 顶部父母学情看板卡片 -->
+      <div class="card">
+        <div class="card-title">
+          <span>📊 三年级学情洞察看板</span>
+          <span style="font-size:11px; color:var(--text-sub); font-weight:600;">实时本地统计</span>
+        </div>
+
+        <div class="stats-overview">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-week-new">0</div>
+            <div class="stat-lbl">本周新增错题</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num amber" id="stat-pending">0</div>
+            <div class="stat-lbl">待攻克积压</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num mint" id="stat-mastery-rate">0%</div>
+            <div class="stat-lbl">累计已掌握率</div>
+          </div>
+        </div>
+
+        <!-- 三科错题分布条形图 -->
+        <div style="margin-top: 8px;">
+          <div style="font-size:12px; font-weight:800; color:var(--text-main); margin-bottom:8px;">三科错题分布占比</div>
+          <div class="bar-row">
+            <span class="bar-lbl">📐 数学</span>
+            <div class="bar-track"><div id="bar-math" class="bar-fill" style="width:0%; background:#0284C7;"></div></div>
+            <span class="bar-val" id="val-math">0题</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-lbl">🔤 英语</span>
+            <div class="bar-track"><div id="bar-eng" class="bar-fill" style="width:0%; background:#7E22CE;"></div></div>
+            <span class="bar-val" id="val-eng">0题</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-lbl">📖 语文</span>
+            <div class="bar-track"><div id="bar-chn" class="bar-fill" style="width:0%; background:#16A34A;"></div></div>
+            <span class="bar-val" id="val-chn">0题</span>
+          </div>
+        </div>
+
+        <!-- 高频错因 Top3 诊断提示 -->
+        <div class="diagnosis-box">
+          <div class="diag-header">
+            <span>🩺 高频错因 Top3 与三年级辅导建议</span>
+          </div>
+          <div class="diag-tags" id="top-reasons-list">
+            <!-- 动态填充 -->
+          </div>
+          <div class="diag-advice" id="parent-advice-text">
+            暂无足够错题数据，录入错题后将自动生成针对性家庭辅导建议。
+          </div>
+        </div>
+      </div>
+
+      <!-- 多维度筛选栏 -->
+      <div style="margin-bottom: 8px;">
+        <div class="filter-scroll" id="filter-subject-bar">
+          <button class="filter-pill active" data-val="全部" onclick="setListFilter('subject', '全部')">全部科目</button>
+          <button class="filter-pill" data-val="数学" onclick="setListFilter('subject', '数学')">📐 数学</button>
+          <button class="filter-pill" data-val="英语" onclick="setListFilter('subject', '英语')">🔤 英语</button>
+          <button class="filter-pill" data-val="语文" onclick="setListFilter('subject', '语文')">📖 语文</button>
+        </div>
+        <div class="filter-scroll" id="filter-status-bar">
+          <button class="filter-pill active" data-val="全部" onclick="setListFilter('status', '全部')">全部状态</button>
+          <button class="filter-pill" data-val="wrong" onclick="setListFilter('status', 'wrong')">🔥 上次错题</button>
+          <button class="filter-pill" data-val="review" onclick="setListFilter('status', 'review')">💪 再练一次</button>
+          <button class="filter-pill" data-val="mastered" onclick="setListFilter('status', 'mastered')">🏆 已彻底掌握</button>
+        </div>
+        <div class="filter-scroll" id="filter-reason-bar">
+          <button class="filter-pill active" data-val="全部" onclick="setListFilter('reason', '全部')">全部错因</button>
+          <button class="filter-pill" data-val="计算粗心" onclick="setListFilter('reason', '计算粗心')">计算粗心</button>
+          <button class="filter-pill" data-val="审题漏条件" onclick="setListFilter('reason', '审题漏条件')">审题漏条件</button>
+          <button class="filter-pill" data-val="概念模糊" onclick="setListFilter('reason', '概念模糊')">概念模糊</button>
+          <button class="filter-pill" data-val="拼写错误" onclick="setListFilter('reason', '拼写错误')">拼写错误</button>
+          <button class="filter-pill" data-val="书写不规范" onclick="setListFilter('reason', '书写不规范')">书写不规范</button>
+        </div>
+      </div>
+
+      <!-- 错题列表容器 -->
+      <div id="analytics-question-list"></div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3：【数据与同步】本地存储安全中心
+    ====================================================================== -->
+    <section id="panel-sync" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>🛡️ IndexedDB 本地大容量存储中心</span>
+          <span style="font-size:11px; color:var(--mint-dark); font-weight:700;">100% 离线安全</span>
+        </div>
+        <p style="font-size:12px; color:var(--text-sub); margin-bottom:12px;">
+          本工具采用浏览器 <b>IndexedDB</b> 独立数据库存储高清原图与遮挡图，突破传统 5MB 限制，不上传任何云端服务器，保护孩子学习隐私。
+        </p>
+
+        <div class="storage-meter">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800;">
+            <span>已存错题与图片占用</span>
+            <span id="storage-size-text" style="color:var(--primary);">计算中...</span>
+          </div>
+          <div class="meter-bar">
+            <div id="storage-meter-fill" class="meter-fill" style="width: 8%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-sub);">
+            <span id="storage-count-detail">共 0 道错题（含原图+遮挡双图层）</span>
+            <span>可用空间充足</span>
+          </div>
+        </div>
+
+        <div class="sync-btn-stack">
+          <!-- 导出全量备份包 -->
+          <button class="sync-action-card highlight" onclick="exportFullBackup()">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:26px;">📤</span>
+              <div>
+                <div style="font-size:14px; font-weight:800; color:var(--mint-dark);">导出全量备份包 (.json)</div>
+                <div style="font-size:11px; color:var(--text-sub); margin-top:2px;">含完整原图与遮挡图，微信发给孩子平板即可导入做题</div>
+              </div>
+            </div>
+            <span style="font-weight:800; color:var(--mint-dark);">→</span>
+          </button>
+
+          <!-- 导入/合并数据 -->
+          <label class="sync-action-card" style="cursor:pointer;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:26px;">📥</span>
+              <div>
+                <div style="font-size:14px; font-weight:800; color:var(--primary);">导入 / 合并错题数据包</div>
+                <div style="font-size:11px; color:var(--text-sub); margin-top:2px;">支持接收孩子端做题进度回传，自动按 ID 去重合并</div>
+              </div>
+            </div>
+            <span style="font-weight:800; color:var(--primary);">→</span>
+            <input type="file" accept=".json,application/json" style="display:none" onchange="handleImportFileSelect(event)" />
+          </label>
+
+          <!-- 清空演示数据 -->
+          <button class="sync-action-card" onclick="clearDemoQuestionsOnly()">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:26px;">🧹</span>
+              <div>
+                <div style="font-size:14px; font-weight:800; color:var(--text-main);">仅清空内置演示错题</div>
+                <div style="font-size:11px; color:var(--text-sub); margin-top:2px;">保留家长自己拍摄录入的真实错题</div>
+              </div>
+            </div>
+            <span style="font-size:12px; color:var(--text-sub);">清理</span>
+          </button>
+
+          <!-- 重置全部题库 -->
+          <button class="sync-action-card danger" onclick="resetAllDatabase()">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:26px;">⚠️</span>
+              <div>
+                <div style="font-size:14px; font-weight:800; color:var(--danger);">重置清空全部题库</div>
+                <div style="font-size:11px; color:#991B1B; margin-top:2px;">不可恢复，操作前建议先导出备份</div>
+              </div>
+            </div>
+            <span style="font-size:12px; color:var(--danger); font-weight:700;">重置</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 家长-孩子双端协同使用指南 -->
+      <div class="card">
+        <div class="card-title"><span>🤝 家长端与孩子端无缝协同流程</span></div>
+        <div style="font-size:12px; color:var(--text-sub); line-height:1.65;">
+          <p style="margin-bottom:6px;"><b>1. 父母拍录：</b>家长用本页面【极速录入】拍下错题，用矩形框遮住答案并标记错因。</p>
+          <p style="margin-bottom:6px;"><b>2. 一键传题：</b>点击上方【导出全量备份包】，通过微信发送给孩子使用的 iPad 或手机。</p>
+          <p><b>3. 孩子盲测与回传：</b>孩子在《错题大作战》导入后完成盲测消灭怪兽，导出进度发回给家长，家长在此选择<b>“合并更新”</b>即可同步掌握情况！</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部三大核心导航 Tab -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-item active" id="nav-capture" onclick="switchTab('capture')">
+        <span class="nav-icon">📸</span>
+        <span>极速录入</span>
+      </button>
+      <button class="nav-item" id="nav-analytics" onclick="switchTab('analytics')">
+        <span class="nav-icon">📊</span>
+        <span>错题与学情</span>
+      </button>
+      <button class="nav-item" id="nav-sync" onclick="switchTab('sync')">
+        <span class="nav-icon">💾</span>
+        <span>数据与同步</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       弹窗 1：【家长批改 / 编辑详情页】
+  ====================================================================== -->
+  <div id="detail-modal" class="modal-overlay">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span>📝 错题批改与遮挡重编</span>
+        <button onclick="closeDetailModal()" style="background:#F1F5F9; width:30px; height:30px; border-radius:50%; font-weight:800;">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- 切换查看原图 / 遮挡图 -->
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button id="det-view-masked" class="tool-btn active" style="flex:1; justify-content:center;" onclick="switchDetailImageMode('masked')">🙈 遮挡盲测图</button>
+          <button id="det-view-orig" class="tool-btn" style="flex:1; justify-content:center;" onclick="switchDetailImageMode('original')">👀 试卷原图</button>
+          <button class="tool-btn" style="background:var(--amber-bg); color:var(--amber-dark); border-color:#FCD34D;" onclick="reEditMaskFromDetail()">🖌️ 重涂遮挡</button>
+        </div>
+
+        <div style="background:#0F172A; border-radius:14px; overflow:hidden; margin-bottom:14px; text-align:center;">
+          <img id="det-preview-img" src="" alt="题目大图" style="max-width:100%; max-height:36vh; object-fit:contain; display:inline-block;" />
+        </div>
+
+        <!-- 调整掌握状态 -->
+        <div class="form-section">
+          <div class="form-label"><span>当前掌握状态（可手动调整）</span></div>
+          <div class="subject-selector" id="det-status-group">
+            <button type="button" class="subj-option" data-st="wrong" onclick="selectDetailStatus('wrong')">🔥 上次错题</button>
+            <button type="button" class="subj-option" data-st="review" onclick="selectDetailStatus('review')">💪 再练一次</button>
+            <button type="button" class="subj-option" data-st="mastered" onclick="selectDetailStatus('mastered')">🏆 已彻底掌握</button>
+          </div>
+        </div>
+
+        <!-- 修改科目 -->
+        <div class="form-section">
+          <div class="form-label"><span>所属科目</span></div>
+          <div class="subject-selector" id="det-subject-group">
+            <button type="button" class="subj-option" data-val="数学" onclick="selectDetailSubject('数学')">📐 数学</button>
+            <button type="button" class="subj-option" data-val="英语" onclick="selectDetailSubject('英语')">🔤 英语</button>
+            <button type="button" class="subj-option" data-val="语文" onclick="selectDetailSubject('语文')">📖 语文</button>
+          </div>
+        </div>
+
+        <!-- 修改错因标签 -->
+        <div class="form-section">
+          <div class="form-label"><span>错因标签（多选）</span></div>
+          <div class="tag-cloud" id="det-reason-tags">
+            <button type="button" class="tag-chip" data-tag="计算粗心" onclick="toggleDetailTag(this)">🧮 计算粗心</button>
+            <button type="button" class="tag-chip" data-tag="审题漏条件" onclick="toggleDetailTag(this)">🔍 审题漏条件</button>
+            <button type="button" class="tag-chip" data-tag="概念模糊" onclick="toggleDetailTag(this)">💡 概念模糊</button>
+            <button type="button" class="tag-chip" data-tag="拼写错误" onclick="toggleDetailTag(this)">✍️ 拼写错误</button>
+            <button type="button" class="tag-chip" data-tag="书写不规范" onclick="toggleDetailTag(this)">📏 书写不规范</button>
+          </div>
+        </div>
+
+        <!-- 修改星级 -->
+        <div class="form-section">
+          <div class="form-label"><span>易错星级</span></div>
+          <div class="star-selector" id="det-star-group">
+            <button type="button" class="star-opt" data-star="1" onclick="selectDetailStar(1)">⭐ 1星</button>
+            <button type="button" class="star-opt" data-star="2" onclick="selectDetailStar(2)">⭐⭐ 2星</button>
+            <button type="button" class="star-opt" data-star="3" onclick="selectDetailStar(3)">⭐⭐⭐ 3星</button>
+          </div>
+        </div>
+
+        <div class="form-section" style="margin-bottom:0;">
+          <div class="form-label"><span>家长备注</span></div>
+          <input type="text" id="det-note-input" class="text-input" placeholder="输入辅导提示..." />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="deleteDetailQuestion()" style="padding:12px 14px; border-radius:12px; background:var(--danger-bg); color:var(--danger); font-weight:800; font-size:13px;">🗑️ 删除</button>
+        <button onclick="saveDetailChanges()" class="btn-primary-lg" style="flex:1; padding:12px;">💾 保存修改</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       弹窗 2：导入模式选择（合并新增 vs 覆盖恢复）
+  ====================================================================== -->
+  <div id="import-mode-dialog" class="dialog-center">
+    <div class="dialog-box">
+      <div style="font-size:34px; margin-bottom:8px;">📦</div>
+      <h3 style="font-size:16px; font-weight:800; color:var(--primary); margin-bottom:6px;">发现有效错题数据包</h3>
+      <p id="import-summary-text" style="font-size:12px; color:var(--text-sub); margin-bottom:16px;">包含 0 道错题记录，请选择导入方式：</p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-mint-lg" style="width:100%; font-size:14px;" onclick="executeImport('merge')">
+          <span>🔄</span><span>智能合并（保留现有+更新进度）</span>
+        </button>
+        <button class="btn-primary-lg" style="width:100%; font-size:14px;" onclick="executeImport('overwrite')">
+          <span>📥</span><span>完全覆盖恢复（替换当前题库）</span>
+        </button>
+        <button onclick="closeImportDialog()" style="padding:10px; background:#F1F5F9; color:var(--text-sub); border-radius:12px; font-weight:700; font-size:13px;">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用确认框与 Toast -->
+  <div id="confirm-dialog" class="dialog-center">
+    <div class="dialog-box">
+      <div style="font-size:32px; margin-bottom:8px;">⚠️</div>
+      <h3 id="confirm-title" style="font-size:16px; font-weight:800; color:var(--text-main); margin-bottom:6px;">确认操作</h3>
+      <p id="confirm-desc" style="font-size:12px; color:var(--text-sub); margin-bottom:16px;"></p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button onclick="resolveConfirm(false)" style="padding:11px; border-radius:12px; background:#F1F5F9; color:var(--text-sub); font-weight:700;">取消</button>
+        <button onclick="resolveConfirm(true)" style="padding:11px; border-radius:12px; background:var(--danger); color:#FFFFFF; font-weight:800;">确定执行</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. IndexedDB 存储引擎（与孩子端数据库结构完全互通）
+     * =========================================================================
+     */
+    const DB_NAME = 'CuotiDaZuoZhan_Parent_DB';
+    const DB_VERSION = 1;
+    const STORE_Q = 'questions';
+    const STORE_META = 'meta';
+    let db = null;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        if (db) return resolve(db);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_Q)) {
+            database.createObjectStore(STORE_Q, { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains(STORE_META)) {
+            database.createObjectStore(STORE_META, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function dbGetAll() {
+      const database = await initDB();
+      return new Promise((resolve) => {
+        const tx = database.transaction(STORE_Q, 'readonly');
+        const req = tx.objectStore(STORE_Q).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async function dbPut(item) {
+      const database = await initDB();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_Q, 'readwrite');
+        tx.objectStore(STORE_Q).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDelete(id) {
+      const database = await initDB();
+      return new Promise((resolve) => {
+        const tx = database.transaction(STORE_Q, 'readwrite');
+        tx.objectStore(STORE_Q).delete(id);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function dbClearAll() {
+      const database = await initDB();
+      return new Promise((resolve) => {
+        const tx = database.transaction(STORE_Q, 'readwrite');
+        tx.objectStore(STORE_Q).clear();
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    async function dbGetMeta(key, defVal) {
+      const database = await initDB();
+      return new Promise((resolve) => {
+        const tx = database.transaction(STORE_META, 'readonly');
+        const req = tx.objectStore(STORE_META).get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : defVal);
+        req.onerror = () => resolve(defVal);
+      });
+    }
+
+    async function dbSetMeta(key, value) {
+      const database = await initDB();
+      return new Promise((resolve) => {
+        const tx = database.transaction(STORE_META, 'readwrite');
+        tx.objectStore(STORE_META).put({ key, value });
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 2. 内置 4 道小学三年级高清 SVG 考卷演示题生成器
+     * =========================================================================
+     */
+    function generateSampleExamImage(type) {
+      const configs = {
+        math_calc: {
+          title: '三年级数学 · 期末专项（竖式计算）',
+          lines: [
+            { text: '列竖式计算：   603 － 248 ＝', x: 36, y: 105, color: '#1E293B', size: 24, bold: true },
+            { text: '      6 0 3', x: 75, y: 165, color: '#2563EB', size: 26, bold: false },
+            { text: '   － 2 4 8', x: 75, y: 205, color: '#2563EB', size: 26, bold: false },
+            { text: '   ─────────', x: 65, y: 230, color: '#2563EB', size: 22, bold: false },
+            { text: '      4 6 5   （十位0借1后忘变9！）', x: 75, y: 270, color: '#DC2626', size: 24, bold: true }
+          ],
+          cross: { x: 230, y: 245 },
+          maskBox: { x: 65, y: 135, w: 460, h: 155 }
+        },
+        math_word: {
+          title: '三年级数学 · 长方形周长应用题',
+          lines: [
+            { text: '靠墙用篱笆围一个长10米、宽6米的长方形菜地，', x: 32, y: 98, color: '#1E293B', size: 21, bold: true },
+            { text: '长边靠墙，至少需要多少米篱笆？', x: 32, y: 134, color: '#1E293B', size: 21, bold: true },
+            { text: '解： (10 + 6) × 2 = 32（米）', x: 48, y: 205, color: '#2563EB', size: 24, bold: false },
+            { text: '错因：没看清“长边靠墙”，只需1条长+2条宽！', x: 48, y: 265, color: '#DC2626', size: 20, bold: true }
+          ],
+          cross: { x: 420, y: 185 },
+          maskBox: { x: 40, y: 170, w: 540, h: 120 }
+        },
+        eng_sent: {
+          title: '三年级英语 · Unit 4 随堂小测',
+          lines: [
+            { text: 'Look at the elephants! ______ so big and tall.', x: 34, y: 105, color: '#1E293B', size: 22, bold: true },
+            { text: 'A. It is        B. They are        C. He is', x: 34, y: 152, color: '#334155', size: 22, bold: false },
+            { text: '孩子选了： A (It is)', x: 48, y: 218, color: '#2563EB', size: 24, bold: true },
+            { text: '批注：elephants 加了 s 是复数，要用 B. They are', x: 48, y: 272, color: '#DC2626', size: 20, bold: true }
+          ],
+          cross: { x: 310, y: 195 },
+          maskBox: { x: 40, y: 185, w: 550, h: 110 }
+        },
+        chn_word: {
+          title: '三年级语文 · 形近字辨析与组词',
+          lines: [
+            { text: '比一比，再组词：', x: 34, y: 98, color: '#1E293B', size: 22, bold: true },
+            { text: '耍（ 玩耍 ）      要（ 重要 ）', x: 48, y: 155, color: '#1E293B', size: 24, bold: false },
+            { text: '钓（ 钓渔 ）      钩（ 鱼钩 ）', x: 48, y: 215, color: '#2563EB', size: 24, bold: true },
+            { text: '批改：“钓渔”写错啦，应组词“钓鱼”！', x: 48, y: 272, color: '#DC2626', size: 21, bold: true }
+          ],
+          cross: { x: 215, y: 192 },
+          maskBox: { x: 115, y: 182, w: 460, h: 110 }
+        }
+      };
+
+      const cfg = configs[type] || configs.math_calc;
+      const svgStr = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="680" height="340" viewBox="0 0 680 340">
+          <rect width="680" height="340" fill="#FCFBF7"/>
+          <line x1="24" y1="62" x2="656" y2="62" stroke="#CBD5E1" stroke-width="2"/>
+          <line x1="24" y1="120" x2="656" y2="120" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="24" y1="178" x2="656" y2="178" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="24" y1="236" x2="656" y2="236" stroke="#E2E8F0" stroke-width="1"/>
+          <line x1="24" y1="294" x2="656" y2="294" stroke="#E2E8F0" stroke-width="1"/>
+          <text x="32" y="44" fill="#1E3A5F" font-family="sans-serif" font-size="22" font-weight="bold">${cfg.title}</text>
+          ${cfg.lines.map(l => `<text x="${l.x}" y="${l.y}" fill="${l.color}" font-family="sans-serif" font-size="${l.size}" font-weight="${l.bold ? 'bold' : 'normal'}">${l.text}</text>`).join('')}
+          <g stroke="#EF4444" stroke-width="5" stroke-linecap="round">
+            <line x1="${cfg.cross.x}" y1="${cfg.cross.y}" x2="${cfg.cross.x + 36}" y2="${cfg.cross.y + 36}"/>
+            <line x1="${cfg.cross.x + 36}" y1="${cfg.cross.y}" x2="${cfg.cross.x}" y2="${cfg.cross.y + 36}"/>
+          </g>
+        </svg>
+      `;
+
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          // 生成原图 DataURL
+          const c1 = document.createElement('canvas');
+          c1.width = 680; c1.height = 340;
+          c1.getContext('2d').drawImage(img, 0, 0);
+          const originalImage = c1.toDataURL('image/jpeg', 0.88);
+
+          // 生成带矩形遮挡的图 DataURL
+          const c2 = document.createElement('canvas');
+          c2.width = 680; c2.height = 340;
+          const ctx2 = c2.getContext('2d');
+          ctx2.drawImage(img, 0, 0);
+          ctx2.fillStyle = '#FBBF24';
+          ctx2.fillRect(cfg.maskBox.x, cfg.maskBox.y, cfg.maskBox.w, cfg.maskBox.h);
+          ctx2.strokeStyle = '#D97706';
+          ctx2.lineWidth = 2;
+          ctx2.strokeRect(cfg.maskBox.x, cfg.maskBox.y, cfg.maskBox.w, cfg.maskBox.h);
+          const maskedImage = c2.toDataURL('image/jpeg', 0.88);
+
+          resolve({ originalImage, maskedImage, defaultMask: cfg.maskBox });
+        };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      });
+    }
+
+    async function seedDemoDataIfNeeded() {
+      const seeded = await dbGetMeta('parent_seeded_v1', false);
+      if (!seeded) {
+        const now = Date.now();
+        const demos = [
+          { type: 'math_calc', subject: '数学', tags: ['计算粗心'], star: 2, note: '三位数连续退位减法，十位0借1后要当9算', status: 'wrong', wrongCount: 1 },
+          { type: 'math_word', subject: '数学', tags: ['审题漏条件', '概念模糊'], star: 3, note: '长边靠墙只需算 10 + 6×2 = 22米', status: 'review', wrongCount: 2 },
+          { type: 'eng_sent',  subject: '英语', tags: ['概念模糊'], star: 2, note: '看到名词加 s 变成复数，代词要用 They are', status: 'wrong', wrongCount: 1 },
+          { type: 'chn_word',  subject: '语文', tags: ['拼写错误', '书写不规范'], star: 1, note: '钓鱼的“鱼”不要写成渔夫的“渔”', status: 'mastered', wrongCount: 1 }
+        ];
+        for (let i = 0; i < demos.length; i++) {
+          const d = demos[i];
+          const imgs = await generateSampleExamImage(d.type);
+          await dbPut({
+            id: 'demo_p_' + (i + 1),
+            subject: d.subject,
+            status: d.status,
+            wrongCount: d.wrongCount,
+            reasonTags: d.tags,
+            reason: d.tags.join('、') + (d.note ? `（${d.note}）` : ''),
+            note: d.note,
+            starLevel: d.star,
+            originalImage: imgs.originalImage,
+            maskedImage: imgs.maskedImage,
+            createdAt: now - i * 3600 * 1000 * 8,
+            updatedAt: now - i * 3600 * 1000 * 4,
+            isDemo: true
+          });
+        }
+        await dbSetMeta('parent_seeded_v1', true);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. 全局状态与页面切换
+     * =========================================================================
+     */
+    let questions = [];
+    let listFilters = { subject: '全部', status: '全部', reason: '全部' };
+    let editingDetailId = null; // 若从详情页重涂遮挡，记录对应题目 ID
+
+    async function refreshAllViews() {
+      questions = await dbGetAll();
+      questions.sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+      document.getElementById('header-total-num').textContent = questions.length;
+      renderRecentCard();
+      renderAnalyticsDashboard();
+      renderAnalyticsList();
+      renderStorageStats();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`panel-${tabName}`).classList.add('active');
+      document.getElementById(`nav-${tabName}`).classList.add('active');
+      if (tabName === 'analytics') {
+        renderAnalyticsDashboard();
+        renderAnalyticsList();
+      } else if (tabName === 'sync') {
+        renderStorageStats();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. Tab 1 增强版【智能遮挡与框选裁剪画板】
+     * =========================================================================
+     */
+    let edBaseImg = null;
+    let edOrigDataUrl = '';
+    let edTool = 'rect'; // 'rect' | 'brush' | 'eraser'
+    let edActions = [];  // 操作栈：支持撤销矩形框、笔刷、橡皮擦
+    let edCurrentAction = null;
+    let edIsPointerDown = false;
+    let edIsHoldingCompare = false;
+
+    let edSubject = '数学';
+    let edSelectedTags = new Set(['计算粗心']);
+    let edStarLevel = 2;
+
+    function handleFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      showToast('正在加载试卷图片...');
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        compressAndOpenEditor(e.target.result);
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    async function loadSampleIntoEditor(sampleType) {
+      showToast('正在生成三年级示例考卷...');
+      const imgs = await generateSampleExamImage(sampleType);
+      const subjMap = { math_calc: '数学', math_word: '数学', eng_sent: '英语', chn_word: '语文' };
+      selectEditorSubject(subjMap[sampleType] || '数学');
+      compressAndOpenEditor(imgs.originalImage, imgs.defaultMask);
+    }
+
+    function compressAndOpenEditor(dataUrl, prefillRect = null) {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1200;
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        edOrigDataUrl = c.toDataURL('image/jpeg', 0.86);
+
+        const readyImg = new Image();
+        readyImg.onload = () => {
+          edBaseImg = readyImg;
+          edActions = prefillRect ? [{ type: 'rect', ...prefillRect }] : [];
+          edCurrentAction = null;
+          editingDetailId = null;
+
+          document.getElementById('capture-landing').style.display = 'none';
+          document.getElementById('capture-editor').classList.add('active');
+          setupEditorCanvas();
+        };
+        readyImg.src = edOrigDataUrl;
+      };
+      img.src = dataUrl;
+    }
+
+    function cancelEditor() {
+      editingDetailId = null;
+      document.getElementById('capture-editor').classList.remove('active');
+      document.getElementById('capture-landing').style.display = 'block';
+    }
+
+    function setEditorTool(tool) {
+      edTool = tool;
+      ['rect', 'brush', 'eraser'].forEach(t => {
+        document.getElementById(`tool-${t}`).classList.toggle('active', t === tool);
+      });
+      const hints = {
+        rect: '💡 提示：在答案区域直接拉出矩形框即可整块遮挡',
+        brush: '💡 提示：用手指自由涂抹细小手写字迹或红叉',
+        eraser: '💡 提示：用手指擦除多余的遮挡涂层，露出题目文字'
+      };
+      document.getElementById('editor-mode-hint').textContent = hints[tool];
+    }
+
+    function setupEditorCanvas() {
+      const canvas = document.getElementById('editor-canvas');
+      canvas.width = edBaseImg.width;
+      canvas.height = edBaseImg.height;
+      renderEditorCanvas();
+
+      // 绑定 Pointer 事件（兼容手指与鼠标，阻止滚动）
+      canvas.onpointerdown = (e) => {
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        edIsPointerDown = true;
+        const pt = getCanvasPoint(canvas, e.clientX, e.clientY);
+        const ratio = canvas.width / (canvas.getBoundingClientRect().width || 350);
+
+        if (edTool === 'rect') {
+          edCurrentAction = { type: 'rect', x: pt.x, y: pt.y, w: 0, h: 0 };
+        } else {
+          edCurrentAction = {
+            type: edTool,
+            size: (edTool === 'eraser' ? 32 : 26) * ratio,
+            points: [pt]
+          };
+        }
+        renderEditorCanvas();
+      };
+
+      canvas.onpointermove = (e) => {
+        if (!edIsPointerDown || !edCurrentAction) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(canvas, e.clientX, e.clientY);
+        if (edCurrentAction.type === 'rect') {
+          edCurrentAction.w = pt.x - edCurrentAction.x;
+          edCurrentAction.h = pt.y - edCurrentAction.y;
+        } else {
+          edCurrentAction.points.push(pt);
+        }
+        renderEditorCanvas();
+      };
+
+      const finishStroke = () => {
+        if (!edIsPointerDown) return;
+        edIsPointerDown = false;
+        if (edCurrentAction) {
+          if (edCurrentAction.type === 'rect') {
+            if (Math.abs(edCurrentAction.w) > 6 && Math.abs(edCurrentAction.h) > 6) {
+              edActions.push(edCurrentAction);
+            }
+          } else if (edCurrentAction.points.length > 0) {
+            edActions.push(edCurrentAction);
+          }
+        }
+        edCurrentAction = null;
+        renderEditorCanvas();
+      };
+      canvas.onpointerup = finishStroke;
+      canvas.onpointercancel = finishStroke;
+
+      // 按住对比原图按钮
+      const cmpBtn = document.getElementById('btn-hold-compare');
+      const startHold = (e) => { e.preventDefault(); edIsHoldingCompare = true; cmpBtn.classList.add('holding'); renderEditorCanvas(); };
+      const endHold   = () => { edIsHoldingCompare = false; cmpBtn.classList.remove('holding'); renderEditorCanvas(); };
+      cmpBtn.onpointerdown = startHold;
+      cmpBtn.onpointerup = endHold;
+      cmpBtn.onpointerleave = endHold;
+      cmpBtn.onpointercancel = endHold;
+    }
+
+    function getCanvasPoint(canvas, clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function renderEditorCanvas() {
+      const canvas = document.getElementById('editor-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 绘制底图（原图）
+      ctx.drawImage(edBaseImg, 0, 0);
+
+      // 若家长正在按住“按住看原图”，则隐藏遮挡层
+      if (edIsHoldingCompare) return;
+
+      // 使用离屏遮挡层实现橡皮擦只擦除遮挡涂层、不破坏原图
+      const maskLayer = document.createElement('canvas');
+      maskLayer.width = canvas.width;
+      maskLayer.height = canvas.height;
+      const mctx = maskLayer.getContext('2d');
+
+      const allActions = edCurrentAction ? [...edActions, edCurrentAction] : edActions;
+      for (const act of allActions) {
+        if (act.type === 'rect') {
+          mctx.globalCompositeOperation = 'source-over';
+          mctx.fillStyle = '#FBBF24';
+          mctx.fillRect(act.x, act.y, act.w, act.h);
+          mctx.strokeStyle = '#D97706';
+          mctx.lineWidth = 2;
+          mctx.strokeRect(act.x, act.y, act.w, act.h);
+        } else if (act.type === 'brush') {
+          mctx.globalCompositeOperation = 'source-over';
+          mctx.strokeStyle = '#FBBF24';
+          mctx.lineCap = 'round';
+          mctx.lineJoin = 'round';
+          mctx.lineWidth = act.size;
+          drawPath(mctx, act.points);
+        } else if (act.type === 'eraser') {
+          mctx.globalCompositeOperation = 'destination-out';
+          mctx.lineCap = 'round';
+          mctx.lineJoin = 'round';
+          mctx.lineWidth = act.size;
+          drawPath(mctx, act.points);
+        }
+      }
+      ctx.drawImage(maskLayer, 0, 0);
+    }
+
+    function drawPath(ctx, pts) {
+      if (!pts.length) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x, pts[i].y);
+      }
+      if (pts.length === 1) ctx.lineTo(pts[0].x + 0.1, pts[0].y);
+      ctx.stroke();
+    }
+
+    function undoEditorAction() {
+      if (!edActions.length) return showToast('没有可撤销的遮挡操作');
+      edActions.pop();
+      renderEditorCanvas();
+    }
+
+    function clearAllMasks() {
+      edActions = [];
+      edCurrentAction = null;
+      renderEditorCanvas();
+    }
+
+    function selectEditorSubject(subj) {
+      edSubject = subj;
+      document.querySelectorAll('#ed-subject-group .subj-option').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.val === subj);
+      });
+    }
+
+    function toggleEditorTag(btn) {
+      const tag = btn.dataset.tag;
+      if (edSelectedTags.has(tag)) {
+        edSelectedTags.delete(tag);
+        btn.classList.remove('active');
+      } else {
+        edSelectedTags.add(tag);
+        btn.classList.add('active');
+      }
+    }
+
+    function selectEditorStar(star) {
+      edStarLevel = star;
+      document.querySelectorAll('#ed-star-group .star-opt').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.star) === star);
+      });
+    }
+
+    async function saveCurrentQuestion(continueNext) {
+      edIsHoldingCompare = false;
+      renderEditorCanvas();
+      const canvas = document.getElementById('editor-canvas');
+      const maskedDataUrl = canvas.toDataURL('image/jpeg', 0.86);
+      const note = document.getElementById('ed-note-input').value.trim();
+      const tagsArr = Array.from(edSelectedTags);
+      const reasonStr = (tagsArr.length ? tagsArr.join('、') : '需巩固') + (note ? `（${note}）` : '');
+
+      if (editingDetailId) {
+        // 更新已有题目的遮挡图
+        const existing = questions.find(q => q.id === editingDetailId);
+        if (existing) {
+          existing.maskedImage = maskedDataUrl;
+          existing.subject = edSubject;
+          existing.reasonTags = tagsArr;
+          existing.note = note;
+          existing.reason = reasonStr;
+          existing.starLevel = edStarLevel;
+          existing.updatedAt = Date.now();
+          await dbPut(existing);
+        }
+        editingDetailId = null;
+        document.getElementById('ed-note-input').value = '';
+        cancelEditor();
+        await refreshAllViews();
+        switchTab('analytics');
+        showToast('✅ 已更新遮挡图与题目信息！');
+        return;
+      }
+
+      const newItem = {
+        id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        subject: edSubject,
+        status: 'wrong',
+        wrongCount: 1,
+        reasonTags: tagsArr,
+        note,
+        reason: reasonStr,
+        starLevel: edStarLevel,
+        originalImage: edOrigDataUrl,
+        maskedImage: maskedDataUrl,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        isDemo: false
+      };
+
+      await dbPut(newItem);
+      document.getElementById('ed-note-input').value = '';
+      await refreshAllViews();
+
+      if (continueNext) {
+        cancelEditor();
+        showToast('🎉 已保存！请继续拍摄下一道错题');
+        setTimeout(() => document.getElementById('input-camera').click(), 250);
+      } else {
+        cancelEditor();
+        showToast('✅ 错题已存入题库！');
+      }
+    }
+
+    function renderRecentCard() {
+      const card = document.getElementById('recent-card');
+      const list = document.getElementById('recent-list');
+      if (!questions.length) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      const top2 = questions.slice(0, 2);
+      list.innerHTML = top2.map(q => `
+        <div onclick="openDetailModal('${q.id}')" style="display:flex; align-items:center; gap:10px; padding:8px; border-radius:12px; background:#F8FAFC; margin-bottom:8px; cursor:pointer;">
+          <img src="${q.maskedImage}" style="width:64px; height:48px; object-fit:cover; border-radius:8px; background:#E2E8F0;" />
+          <div style="flex:1; min-width:0;">
+            <div style="font-size:12px; font-weight:800; color:var(--primary);">${q.subject} · ${'⭐'.repeat(q.starLevel || 2)}</div>
+            <div style="font-size:11px; color:var(--text-sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(q.reason || '')}</div>
+          </div>
+          <span style="font-size:11px; color:var(--primary-light); font-weight:700;">编辑 ›</span>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 5. Tab 2 父母学情看板与管理列表
+     * =========================================================================
+     */
+    function renderAnalyticsDashboard() {
+      const total = questions.length;
+      const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+      const weekNew = questions.filter(q => q.createdAt >= weekAgo).length;
+      const mastered = questions.filter(q => q.status === 'mastered').length;
+      const pending = total - mastered;
+      const rate = total === 0 ? 0 : Math.round((mastered / total) * 100);
+
+      document.getElementById('stat-week-new').textContent = weekNew;
+      document.getElementById('stat-pending').textContent = pending;
+      document.getElementById('stat-mastery-rate').textContent = rate + '%';
+
+      // 三科分布
+      const mathCnt = questions.filter(q => q.subject === '数学').length;
+      const engCnt  = questions.filter(q => q.subject === '英语').length;
+      const chnCnt  = questions.filter(q => q.subject === '语文').length;
+      const safeTotal = total || 1;
+
+      document.getElementById('bar-math').style.width = Math.round((mathCnt / safeTotal) * 100) + '%';
+      document.getElementById('val-math').textContent = mathCnt + '题';
+      document.getElementById('bar-eng').style.width  = Math.round((engCnt / safeTotal) * 100) + '%';
+      document.getElementById('val-eng').textContent  = engCnt + '题';
+      document.getElementById('bar-chn').style.width  = Math.round((chnCnt / safeTotal) * 100) + '%';
+      document.getElementById('val-chn').textContent  = chnCnt + '题';
+
+      // 高频错因 Top3 统计
+      const reasonMap = {};
+      questions.forEach(q => {
+        const tags = Array.isArray(q.reasonTags) && q.reasonTags.length ? q.reasonTags : ['计算粗心'];
+        tags.forEach(t => { reasonMap[t] = (reasonMap[t] || 0) + 1; });
+      });
+      const sortedReasons = Object.entries(reasonMap).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+      const tagsEl = document.getElementById('top-reasons-list');
+      const adviceEl = document.getElementById('parent-advice-text');
+
+      if (!sortedReasons.length) {
+        tagsEl.innerHTML = '<span class="diag-pill">暂无错因记录</span>';
+        adviceEl.textContent = '拍下第一道错题并勾选错因后，这里将为您生成三年级针对性辅导建议。';
+        return;
+      }
+
+      tagsEl.innerHTML = sortedReasons.map(([tag, cnt], idx) =>
+        `<span class="diag-pill">Top${idx + 1} ${tag} (${cnt}次)</span>`
+      ).join('');
+
+      const adviceDict = {
+        '计算粗心': '三年级开始接触多位数乘除与连续退位，建议每天限时5分钟口算+竖式打草稿分区对齐，做完必须用逆运算验算。',
+        '审题漏条件': '三年级应用题信息量明显增加，引导孩子读题时用笔圈出“至少、其余、平均、单位名称”等关键词。',
+        '概念模糊': '周长与面积、时间换算等抽象概念容易混淆，建议用剪纸折叠或画线段图把抽象题目变直观。',
+        '拼写错误': '三年级英语和语文生字量陡增，建议采用“遮挡默写+组词造句”法，避免单纯机械抄写。',
+        '书写不规范': '草稿纸乱写乱画是丢分重灾区，准备一本方格草稿本，要求竖式数位上下严格对齐。'
+      };
+      const top1Tag = sortedReasons[0][0];
+      adviceEl.textContent = '💡 辅导建议：' + (adviceDict[top1Tag] || '针对高频错因，建议周末让孩子用遮挡盲测模式重做一遍并口述解题思路。');
+    }
+
+    function setListFilter(key, val) {
+      listFilters[key] = val;
+      const barMap = { subject: 'filter-subject-bar', status: 'filter-status-bar', reason: 'filter-reason-bar' };
+      document.querySelectorAll(`#${barMap[key]} .filter-pill`).forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.val === val);
+      });
+      renderAnalyticsList();
+    }
+
+    function renderAnalyticsList() {
+      const container = document.getElementById('analytics-question-list');
+      const filtered = questions.filter(q => {
+        if (listFilters.subject !== '全部' && q.subject !== listFilters.subject) return false;
+        if (listFilters.status !== '全部' && q.status !== listFilters.status) return false;
+        if (listFilters.reason !== '全部') {
+          const tags = q.reasonTags || [];
+          if (!tags.includes(listFilters.reason) && !(q.reason || '').includes(listFilters.reason)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="card" style="text-align:center; padding:36px 16px;">
+            <div style="font-size:40px; margin-bottom:8px;">📭</div>
+            <div style="font-size:15px; font-weight:800; color:var(--text-main);">当前筛选条件下暂无错题</div>
+            <div style="font-size:12px; color:var(--text-sub); margin-top:4px;">可切换上方筛选条件，或前往【极速录入】拍新题</div>
+          </div>
+        `;
+        return;
+      }
+
+      const subjCls = { '数学': 'subj-math', '英语': 'subj-eng', '语文': 'subj-chn' };
+      const stInfo = {
+        wrong:    { text: '🔥 上次错题', cls: 'st-wrong' },
+        review:   { text: '💪 再练一次', cls: 'st-review' },
+        mastered: { text: '🏆 已掌握',   cls: 'st-mastered' }
+      };
+
+      container.innerHTML = filtered.map(q => {
+        const st = stInfo[q.status] || stInfo.wrong;
+        const dateStr = new Date(q.createdAt).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' });
+        const tagsHtml = (q.reasonTags || []).map(t =>
+          `<span style="background:#F1F5F9; color:#334155; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px;">${t}</span>`
+        ).join('');
+
+        return `
+          <div class="q-card" onclick="openDetailModal('${q.id}')">
+            <div class="q-card-top">
+              <div class="q-badges">
+                <span class="badge-subj ${subjCls[q.subject] || 'subj-math'}">${q.subject}</span>
+                <span class="badge-status ${st.cls}">${st.text}</span>
+                <span style="font-size:11px; color:var(--amber-dark); font-weight:800;">${'⭐'.repeat(q.starLevel || 2)}</span>
+                ${q.wrongCount > 1 ? `<span style="font-size:11px; background:#FEE2E2; color:#B91C1C; padding:2px 6px; border-radius:6px; font-weight:700;">错${q.wrongCount}次</span>` : ''}
+              </div>
+              <span style="font-size:11px; color:var(--text-sub);">${dateStr}</span>
+            </div>
+
+            <!-- 遮挡图与原图双对比缩略图 -->
+            <div class="q-thumb-pair">
+              <div class="q-thumb-box">
+                <img src="${q.maskedImage}" alt="遮挡图" />
+                <span class="q-thumb-tag">🙈 遮挡盲测图</span>
+              </div>
+              <div class="q-thumb-box">
+                <img src="${q.originalImage}" alt="原图" />
+                <span class="q-thumb-tag">👀 试卷原图</span>
+              </div>
+            </div>
+
+            <div class="q-card-foot">
+              <div style="display:flex; gap:4px; flex-wrap:wrap; flex:1;">${tagsHtml}</div>
+              <span style="color:var(--primary); font-weight:800; margin-left:8px;">批改/编辑 ›</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 6. 家长批改 / 编辑详情页弹窗
+     * =========================================================================
+     */
+    let activeDetailItem = null;
+    let detSelectedTags = new Set();
+
+    function openDetailModal(id) {
+      const item = questions.find(q => q.id === id);
+      if (!item) return;
+      activeDetailItem = { ...item };
+      detSelectedTags = new Set(item.reasonTags || []);
+
+      switchDetailImageMode('masked');
+      selectDetailStatus(item.status || 'wrong');
+      selectDetailSubject(item.subject || '数学');
+      selectDetailStar(item.starLevel || 2);
+      document.getElementById('det-note-input').value = item.note || '';
+
+      document.querySelectorAll('#det-reason-tags .tag-chip').forEach(btn => {
+        btn.classList.toggle('active', detSelectedTags.has(btn.dataset.tag));
+      });
+
+      document.getElementById('detail-modal').classList.add('open');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.remove('open');
+      activeDetailItem = null;
+    }
+
+    function switchDetailImageMode(mode) {
+      if (!activeDetailItem) return;
+      document.getElementById('det-view-masked').classList.toggle('active', mode === 'masked');
+      document.getElementById('det-view-orig').classList.toggle('active', mode === 'original');
+      document.getElementById('det-preview-img').src = mode === 'original'
+        ? activeDetailItem.originalImage
+        : activeDetailItem.maskedImage;
+    }
+
+    function selectDetailStatus(st) {
+      if (!activeDetailItem) return;
+      activeDetailItem.status = st;
+      document.querySelectorAll('#det-status-group .subj-option').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.st === st);
+      });
+    }
+
+    function selectDetailSubject(subj) {
+      if (!activeDetailItem) return;
+      activeDetailItem.subject = subj;
+      document.querySelectorAll('#det-subject-group .subj-option').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.val === subj);
+      });
+    }
+
+    function selectDetailStar(star) {
+      if (!activeDetailItem) return;
+      activeDetailItem.starLevel = star;
+      document.querySelectorAll('#det-star-group .star-opt').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.star) === star);
+      });
+    }
+
+    function toggleDetailTag(btn) {
+      const tag = btn.dataset.tag;
+      if (detSelectedTags.has(tag)) {
+        detSelectedTags.delete(tag);
+        btn.classList.remove('active');
+      } else {
+        detSelectedTags.add(tag);
+        btn.classList.add('active');
+      }
+    }
+
+    function reEditMaskFromDetail() {
+      if (!activeDetailItem) return;
+      const targetId = activeDetailItem.id;
+      const origUrl = activeDetailItem.originalImage;
+      const subj = activeDetailItem.subject;
+      const star = activeDetailItem.starLevel || 2;
+      const note = document.getElementById('det-note-input').value.trim();
+      const tags = Array.from(detSelectedTags);
+
+      closeDetailModal();
+      switchTab('capture');
+
+      // 载入原图进入画板进行重新遮挡
+      selectEditorSubject(subj);
+      selectEditorStar(star);
+      edSelectedTags = new Set(tags);
+      document.querySelectorAll('#ed-reason-tags .tag-chip').forEach(b => {
+        b.classList.toggle('active', edSelectedTags.has(b.dataset.tag));
+      });
+      document.getElementById('ed-note-input').value = note;
+
+      compressAndOpenEditor(origUrl);
+      editingDetailId = targetId;
+      showToast('已载入原图，请重新框选或涂抹遮挡');
+    }
+
+    async function saveDetailChanges() {
+      if (!activeDetailItem) return;
+      const note = document.getElementById('det-note-input').value.trim();
+      const tagsArr = Array.from(detSelectedTags);
+      activeDetailItem.reasonTags = tagsArr;
+      activeDetailItem.note = note;
+      activeDetailItem.reason = (tagsArr.length ? tagsArr.join('、') : '需巩固') + (note ? `（${note}）` : '');
+      activeDetailItem.updatedAt = Date.now();
+
+      await dbPut(activeDetailItem);
+      closeDetailModal();
+      await refreshAllViews();
+      showToast('✅ 错题修改已保存！');
+    }
+
+    async function deleteDetailQuestion() {
+      if (!activeDetailItem) return;
+      const ok = await askConfirm('确定删除这道错题吗？', '删除后无法撤销，建议先在数据中心备份。');
+      if (!ok) return;
+      await dbDelete(activeDetailItem.id);
+      closeDetailModal();
+      await refreshAllViews();
+      showToast('🗑️ 已删除该错题');
+    }
+
+    /**
+     * =========================================================================
+     * 7. Tab 3 本地存储可视化、全量导出与智能合并导入
+     * =========================================================================
+     */
+    let pendingImportPayload = null;
+
+    function renderStorageStats() {
+      const jsonStr = JSON.stringify(questions);
+      const bytes = new Blob([jsonStr]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const mb = (bytes / (1024 * 1024)).toFixed(2);
+      const displaySize = bytes > 1024 * 1024 ? `${mb} MB` : `${kb} KB`;
+
+      document.getElementById('storage-size-text').textContent = displaySize;
+      document.getElementById('storage-count-detail').textContent = `共 ${questions.length} 道错题（含原图+遮挡双图层）`;
+      const pct = Math.min(100, Math.max(4, Math.round((bytes / (50 * 1024 * 1024)) * 100)));
+      document.getElementById('storage-meter-fill').style.width = pct + '%';
+    }
+
+    function exportFullBackup() {
+      if (!questions.length) return showToast('当前题库为空，无需导出');
+      const payload = {
+        app: 'CuotiDaZuoZhan_Grade3',
+        source: 'parent_assistant',
+        exportedAt: new Date().toISOString(),
+        totalStars: questions.filter(q => q.status === 'mastered').length * 2,
+        questions
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `错题大作战_家长同步包_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`📤 已导出 ${questions.length} 道错题，快发给孩子吧！`);
+    }
+
+    function handleImportFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || !Array.isArray(data.questions)) {
+            throw new Error('格式不符');
+          }
+          pendingImportPayload = data;
+          document.getElementById('import-summary-text').textContent =
+            `数据包内含 ${data.questions.length} 道错题记录（含图片与状态），请选择导入方式：`;
+          document.getElementById('import-mode-dialog').classList.add('open');
+        } catch (err) {
+          showToast('❌ 无效的备份文件，请选择正确的 .json 包');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function closeImportDialog() {
+      document.getElementById('import-mode-dialog').classList.remove('open');
+      pendingImportPayload = null;
+    }
+
+    async function executeImport(mode) {
+      if (!pendingImportPayload) return;
+      const incoming = pendingImportPayload.questions;
+
+      if (mode === 'overwrite') {
+        await dbClearAll();
+        for (const q of incoming) {
+          if (q.id && q.maskedImage) await dbPut(normalizeQuestionSchema(q));
+        }
+        closeImportDialog();
+        await refreshAllViews();
+        showToast(`✅ 已完全覆盖恢复 ${incoming.length} 道错题！`);
+      } else {
+        // 智能合并：按 ID 去重，若两边都有则保留 updatedAt 较新的状态（兼容孩子端回传进度）
+        const existingMap = new Map(questions.map(q => [q.id, q]));
+        let addedCount = 0;
+        let updatedCount = 0;
+
+        for (const raw of incoming) {
+          if (!raw.id || !raw.maskedImage) continue;
+          const q = normalizeQuestionSchema(raw);
+          const local = existingMap.get(q.id);
+          if (!local) {
+            await dbPut(q);
+            addedCount++;
+          } else if ((q.updatedAt || 0) > (local.updatedAt || 0)) {
+            await dbPut({ ...local, ...q });
+            updatedCount++;
+          }
+        }
+        closeImportDialog();
+        await refreshAllViews();
+        showToast(`🎉 合并完成：新增 ${addedCount} 题，更新进度 ${updatedCount} 题！`);
+      }
+    }
+
+    // 兼容孩子端与家长端字段格式互通
+    function normalizeQuestionSchema(q) {
+      return {
+        id: q.id,
+        subject: q.subject || '数学',
+        status: q.status || 'wrong',
+        wrongCount: q.wrongCount || 1,
+        reasonTags: Array.isArray(q.reasonTags) && q.reasonTags.length ? q.reasonTags : ['计算粗心'],
+        note: q.note || '',
+        reason: q.reason || '需巩固',
+        starLevel: q.starLevel || 2,
+        originalImage: q.originalImage || q.maskedImage,
+        maskedImage: q.maskedImage,
+        createdAt: q.createdAt || Date.now(),
+        updatedAt: q.updatedAt || Date.now(),
+        isDemo: Boolean(q.isDemo)
+      };
+    }
+
+    async function clearDemoQuestionsOnly() {
+      const demos = questions.filter(q => q.isDemo);
+      if (!demos.length) return showToast('当前没有内置演示题目');
+      const ok = await askConfirm('清空演示错题？', `将删除 ${demos.length} 道示例题，您自己录入的错题完全保留。`);
+      if (!ok) return;
+      for (const d of demos) await dbDelete(d.id);
+      await refreshAllViews();
+      showToast('🧹 已清空全部演示错题');
+    }
+
+    async function resetAllDatabase() {
+      const ok = await askConfirm('确定重置全部题库吗？', '所有拍照图片与错题记录将被永久清空，建议先导出备份！');
+      if (!ok) return;
+      await dbClearAll();
+      await refreshAllViews();
+      showToast('⚠️ 题库已全部重置清空');
+    }
+
+    /**
+     * =========================================================================
+     * 8. 通用 Toast 与二次确认框工具
+     * =========================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    let confirmCb = null;
+    function askConfirm(title, desc) {
+      return new Promise((resolve) => {
+        confirmCb = resolve;
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        document.getElementById('confirm-dialog').classList.add('open');
+      });
+    }
+    function resolveConfirm(res) {
+      document.getElementById('confirm-dialog').classList.remove('open');
+      if (confirmCb) {
+        confirmCb(res);
+        confirmCb = null;
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // 启动初始化
+    window.addEventListener('DOMContentLoaded', async () => {
+      await seedDemoDataIfNeeded();
+      await refreshAllViews();
+    });
+  </script>
+</body>
+</html>

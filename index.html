@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>错题本 · 原型</title>
+<style>
+  :root{
+    --paper:#F4F1EA; --ink:#1F2328; --ink2:#5A6472; --ink3:#9AA3AF;
+    --navy:#25324A; --line:#E4DFD1; --red:#C4452F; --green:#3F7D5C;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    display:flex;align-items:center;justify-content:center;padding:32px 20px;
+    background-image:radial-gradient(circle at 20% 0%,#FBF9F3 0%,transparent 55%);
+  }
+  .wrap{width:100%;max-width:520px}
+  .title{text-align:center;margin-bottom:34px}
+  .title .eyebrow{font-size:12px;letter-spacing:2.5px;color:var(--ink3);margin-bottom:10px}
+  .title h1{margin:0 0 10px;font-size:25px;font-weight:600;letter-spacing:.5px}
+  .title p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.8}
+  .cards{display:flex;flex-direction:column;gap:13px}
+  .card{
+    display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;
+    background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px 20px;
+    transition:.18s;box-shadow:0 1px 2px rgba(31,35,40,.04);
+  }
+  .card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(31,35,40,.10);border-color:#D3CCBB}
+  .ico{
+    flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  }
+  .ico.s{background:#E3E9F3;color:#3C5680}
+  .ico.p{background:#F5E7E3;color:var(--red)}
+  .card .txt{flex:1;min-width:0}
+  .card h2{margin:0 0 4px;font-size:15.5px;font-weight:600}
+  .card .desc{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.6}
+  .card .go{flex:none;color:var(--ink3);font-size:17px}
+  .note{
+    margin-top:26px;padding:15px 18px;background:rgba(255,255,255,.62);border:1px dashed var(--line);
+    border-radius:12px;font-size:12px;color:var(--ink2);line-height:1.85;
+  }
+  .note b{color:var(--ink);font-weight:600}
+  .footer{text-align:center;margin-top:22px;font-size:11.5px;color:var(--ink3);letter-spacing:.4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="title">
+    <div class="eyebrow">错 题 本</div>
+    <h1>原型演示</h1>
+    <p>手机端优先，两个角色各自一套界面。<br>两端都内置了示例数据，打开就能点。</p>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="student.html">
+      <div class="ico s">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+        </svg>
+      </div>
+      <div class="txt">
+        <h2>学生端</h2>
+        <p class="desc">拍照录错题、每天复习、三档自评、消灭进度</p>
+      </div>
+      <div class="go">›</div>
+    </a>
+
+    <a class="card" href="parent.html">
+      <div class="ico p">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/>
+          <path d="M7 15l4-5 3 3 5-7"/>
+        </svg>
+      </div>
+      <div class="txt">
+        <h2>家长端</h2>
+        <p class="desc">周报、知识点分布、卡住的题、错因原话</p>
+      </div>
+      <div class="go">›</div>
+    </a>
+  </div>
+
+  <div class="note">
+    <b>先说清楚两点：</b>① 数据存在各自浏览器的本地库（IndexedDB），刷新还在，清站点数据会清空。② <b>学生端和家长端目前是两个独立的本地库</b>，你在学生端新录的题，不会出现在家长端周报里——这是原型阶段的限制，正式版靠云同步打通。
+  </div>
+
+  <div class="footer">错题本 · 需求与原型 v1.1</div>
+</div>
+</body>
+</html>

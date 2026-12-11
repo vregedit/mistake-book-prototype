@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>错题大作战 - 三年级专属离线错题本</title>
+  <style>
+    /* =========================================================================
+       全局设计变量与基础重置（100% 离线原生 CSS，无外部依赖）
+    ========================================================================= */
+    :root {
+      --bg-cream: #FFFDF7;
+      --card-white: #FFFFFF;
+      --sunny-yellow: #FFD166;
+      --sunny-yellow-dark: #F4A261;
+      --coral-orange: #FF6B6B;
+      --mint-green: #06D6A0;
+      --mint-green-dark: #05B384;
+      --sky-blue: #118AB2;
+      --sky-blue-light: #E0F4FC;
+      --text-main: #2B2D42;
+      --text-muted: #6C757D;
+      --border-soft: #F0E6D2;
+      --shadow-sm: 0 4px 12px rgba(43, 45, 66, 0.06);
+      --shadow-md: 0 8px 24px rgba(43, 45, 66, 0.10);
+      --shadow-lg: 0 12px 32px rgba(255, 107, 107, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #F3EFE6;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overscroll-behavior-y: none;
+    }
+
+    /* 手机优先垂直居中容器（桌面端呈现精致手机边框） */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-cream);
+      position: relative;
+      padding-bottom: 104px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (min-width: 500px) {
+      .app-shell {
+        min-height: 96vh;
+        margin: 2vh 0;
+        border-radius: 32px;
+        border: 4px solid #FFE8B3;
+        overflow-x: hidden;
+      }
+    }
+
+    /* 通用按钮交互动效 */
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       顶部导航与小勇士成长仪表盘
+    ========================================================================= */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 253, 247, 0.96);
+      backdrop-filter: blur(10px);
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--sunny-yellow), var(--coral-orange));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 10px rgba(255, 107, 107, 0.25);
+      animation: floatBounce 3s ease-in-out infinite;
+    }
+
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: -0.3px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .backup-btn {
+      background: #FFF3D1;
+      color: #8A5A00;
+      border: 1.5px solid #FFE08A;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+    }
+
+    /* 闯关战绩卡片 */
+    .hero-card {
+      background: linear-gradient(135deg, #FF8E53 0%, #FF6B6B 55%, #FF5277 100%);
+      border-radius: 22px;
+      padding: 14px;
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(255, 107, 107, 0.25);
+    }
+
+    .hero-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .level-badge {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hero-tip {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      padding: 1.5px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #FFE66D, #06D6A0);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-pct {
+      font-size: 12px;
+      font-weight: 900;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* 科目筛选胶囊栏 */
+    .subject-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 0 6px;
+      scrollbar-width: none;
+    }
+
+    .subject-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .subj-pill {
+      flex-shrink: 0;
+      background: var(--card-white);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+      padding: 8px 13px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .subj-pill.active {
+      background: var(--sky-blue);
+      color: #FFFFFF;
+      border-color: var(--sky-blue);
+      box-shadow: 0 4px 10px rgba(17, 138, 178, 0.25);
+    }
+
+    .pill-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: var(--text-main);
+    }
+
+    .subj-pill.active .pill-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
+    }
+
+    /* 状态三栏切换器 */
+    .status-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #F5EFE0;
+      padding: 4px;
+      border-radius: 16px;
+      margin-top: 4px;
+    }
+
+    .status-tab {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 4px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status-tab.active {
+      background: var(--card-white);
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .status-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: #FFFFFF;
+    }
+
+    .bg-todo { background: var(--coral-orange); }
+    .bg-retest { background: var(--sunny-yellow-dark); }
+    .bg-mastered { background: var(--mint-green-dark); }
+
+    /* =========================================================================
+       主内容区与错题卡片列表
+    ========================================================================= */
+    .main-content {
+      padding: 14px 16px;
+    }
+
+    .demo-banner {
+      background: var(--sky-blue-light);
+      border: 1.5px solid #BCE6F7;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #0B5C78;
+      line-height: 1.4;
+    }
+
+    .demo-clear-btn {
+      flex-shrink: 0;
+      background: #FFFFFF;
+      color: var(--sky-blue);
+      border: 1px solid #9AD8F0;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-card {
+      background: var(--card-white);
+      border-radius: 22px;
+      padding: 14px;
+      border: 1.5px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .q-card:active {
+      transform: scale(0.985);
+    }
+
+    .q-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .q-tags-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag-subj {
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 10px;
+    }
+
+    .subj-math { background: #E0F4FC; color: #0E6BA8; }
+    .subj-eng { background: #F3E8FF; color: #7E22CE; }
+    .subj-chn { background: #DCFCE7; color: #15803D; }
+
+    .tag-reason {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #FFF4E5;
+      color: #B45309;
+    }
+
+    .tag-demo {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: #F1F5F9;
+      color: #64748B;
+    }
+
+    .q-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .q-thumb-box {
+      position: relative;
+      background: #F8FAFC;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #EDF2F7;
+      margin-bottom: 10px;
+    }
+
+    .q-thumb-img {
+      width: 100%;
+      height: 168px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .q-mask-pill {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(43, 45, 66, 0.78);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .q-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .q-note-preview {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .q-action-cta {
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .cta-battle {
+      background: linear-gradient(135deg, var(--sunny-yellow), #FFB703);
+      color: #4A3200;
+      box-shadow: 0 3px 10px rgba(255, 183, 3, 0.3);
+    }
+
+    .cta-mastered {
+      background: #E6FBF5;
+      color: var(--mint-green-dark);
+      border: 1px solid #A7F3D0;
+    }
+
+    /* 空状态占位 */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+    }
+
+    .empty-emoji {
+      font-size: 56px;
+      margin-bottom: 10px;
+    }
+
+    .empty-title {
+      font-size: 17px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .empty-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       底部悬浮“+ 拍错题”大按钮
+    ========================================================================= */
+    .fab-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 14px 20px 22px;
+      background: linear-gradient(to top, var(--bg-cream) 65%, rgba(255, 253, 247, 0));
+      z-index: 35;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .fab-btn {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 340px;
+      padding: 16px 24px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--coral-orange), #FF5252);
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 900;
+      border: 3px solid #FFFFFF;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* =========================================================================
+       全屏模态弹窗系统（遮挡涂抹画板 / 盲测练习 / 缩放查看 / 备份）
+    ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(20, 22, 34, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      background: var(--bg-cream);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 500px) {
+      .modal-sheet {
+        height: 94vh;
+        border-radius: 28px;
+      }
+    }
+
+    .modal-topbar {
+      background: #FFFFFF;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .modal-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* 涂抹画板编辑器专属样式 */
+    .editor-dark-bar {
+      background: #1E2235;
+      color: #FFFFFF;
+      border-bottom: 1px solid #2E344E;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      background: #141724;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #mask-canvas {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 14px;
+      background: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      touch-action: none; /* 防止涂抹时触发页面滚动 */
+      cursor: crosshair;
+    }
+
+    .peek-badge {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 107, 107, 0.92);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .editor-controls {
+      background: #1E2235;
+      color: #FFFFFF;
+      padding: 12px 14px 16px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brush-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #282D45;
+      padding: 8px 12px;
+      border-radius: 14px;
+    }
+
+    .brush-row label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #CBD5E1;
+      white-space: nowrap;
+    }
+
+    .brush-slider {
+      flex: 1;
+      accent-color: var(--sunny-yellow);
+      height: 6px;
+    }
+
+    .size-presets {
+      display: flex;
+      gap: 6px;
+    }
+
+    .size-btn {
+      background: #383F5E;
+      color: #FFFFFF;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .size-btn.active {
+      background: var(--sunny-yellow);
+      color: #2B2D42;
+    }
+
+    .tool-actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tool-btn {
+      background: #2C324C;
+      color: #F8FAFC;
+      padding: 10px 6px;
+      border-radius: 14px;
+      font-size: 12px;
+    }
+
+    .tool-btn.peek-active {
+      background: var(--sky-blue);
+      color: #FFFFFF;
+    }
+
+    /* 录入元数据表单页 */
+    .form-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .preview-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .preview-card img {
+      width: 100%;
+      max-height: 170px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #F8FAFC;
+      margin-top: 8px;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .subject-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .subj-choice {
+      background: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      padding: 13px 8px;
+      border-radius: 16px;
+      font-size: 15px;
+      color: var(--text-main);
+    }
+
+    .subj-choice.selected {
+      border-color: var(--sky-blue);
+      background: var(--sky-blue-light);
+      color: #0B5C78;
+    }
+
+    .reason-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .reason-chip {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .reason-chip.selected {
+      background: #FFF3D1;
+      border-color: var(--sunny-yellow-dark);
+      color: #7C4A00;
+    }
+
+    .note-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      font-size: 14px;
+      font-family: inherit;
+      background: #FFFFFF;
+    }
+
+    .note-input:focus {
+      outline: none;
+      border-color: var(--sky-blue);
+    }
+
+    .save-submit-btn {
+      background: linear-gradient(135deg, var(--mint-green), var(--mint-green-dark));
+      color: #FFFFFF;
+      padding: 16px;
+      border-radius: 20px;
+      font-size: 17px;
+      box-shadow: 0 8px 20px rgba(6, 214, 160, 0.3);
+      margin-top: 4px;
+    }
+
+    /* =========================================================================
+       盲测练习 & 答案揭晓弹窗
+    ========================================================================= */
+    .practice-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prompt-banner {
+      background: #FFF7DF;
+      border: 1.5px solid #FFE299;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #7A4B00;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .img-stage-card {
+      background: #FFFFFF;
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .img-stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 12px;
+    }
+
+    .toggle-pill {
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .toggle-pill.active {
+      background: #FFFFFF;
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .zoom-trigger-btn {
+      background: var(--sky-blue-light);
+      color: var(--sky-blue);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .practice-img-wrap {
+      background: #F8FAFC;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 210px;
+      cursor: zoom-in;
+    }
+
+    .practice-img-wrap img {
+      width: 100%;
+      max-height: 46vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .mistake-memo-box {
+      background: #FFF1F2;
+      border: 1.5px solid #FECDD3;
+      border-radius: 16px;
+      padding: 12px;
+      font-size: 13px;
+      color: #9F1239;
+    }
+
+    .practice-footer {
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-soft);
+      padding: 12px 16px 18px;
+      flex-shrink: 0;
+    }
+
+    .reveal-big-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--sky-blue), #0D6E8E);
+      color: #FFFFFF;
+      font-size: 16px;
+      box-shadow: 0 8px 18px rgba(17, 138, 178, 0.28);
+    }
+
+    .feedback-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .fb-btn {
+      flex-direction: column;
+      padding: 11px 4px;
+      border-radius: 16px;
+      gap: 2px;
+    }
+
+    .fb-wrong {
+      background: #FFF1F2;
+      border: 2px solid #FDA4AF;
+      color: #BE123C;
+    }
+
+    .fb-retest {
+      background: #FFFBEB;
+      border: 2px solid #FCD34D;
+      color: #B45309;
+    }
+
+    .fb-mastered {
+      background: linear-gradient(135deg, var(--mint-green), var(--mint-green-dark));
+      border: 2px solid #6EE7B7;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(6, 214, 160, 0.3);
+    }
+
+    /* =========================================================================
+       备份抽屉 & 全屏图片放大查看器 & 轻提示
+    ========================================================================= */
+    .dialog-card {
+      background: #FFFFFF;
+      width: 90%;
+      max-width: 380px;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(43, 45, 66, 0.94);
+      color: #FFFFFF;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 庆祝彩带与星星特效画布 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 轻提示 Toast -->
+  <div id="toast" class="toast-banner"></div>
+
+  <!-- 手机端主容器 -->
+  <div class="app-shell">
+    <!-- 顶部成长仪表盘与筛选栏 -->
+    <header class="top-header">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-logo">🦸‍♂️</div>
+          <div>
+            <div class="brand-title">错题大作战</div>
+            <div class="brand-sub">三年级专属 · 拍照遮挡盲测本</div>
+          </div>
+        </div>
+        <button class="btn backup-btn" onclick="openBackupModal()">
+          <span>💾</span><span>备份/恢复</span>
+        </button>
+      </div>
+
+      <!-- 闯关成就卡片 -->
+      <div class="hero-card">
+        <div class="hero-top-meta">
+          <span class="level-badge" id="level-badge">🏅 Lv.1 错题小猎手</span>
+          <span class="hero-tip" id="hero-tip">消灭怪兽赢星星！</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">获得星星</div>
+            <div class="stat-val"><span>⭐</span><span id="stat-stars">0</span></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">消灭怪兽</div>
+            <div class="stat-val"><span>👾</span><span id="stat-defeated">0</span></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">待攻克</div>
+            <div class="stat-val"><span>🎯</span><span id="stat-remaining">0</span></div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <span style="font-size: 11px; font-weight: 800;">通关进度</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+      </div>
+
+      <!-- 科目筛选栏 -->
+      <div class="subject-bar" id="subject-bar"></div>
+
+      <!-- 三阶段状态切换器 -->
+      <div class="status-tabs">
+        <button class="btn status-tab active" data-status="todo" onclick="setStatusFilter('todo')">
+          <span>🔥 上次错题</span>
+          <span class="status-badge bg-todo" id="count-todo">0</span>
+        </button>
+        <button class="btn status-tab" data-status="retest" onclick="setStatusFilter('retest')">
+          <span>🔄 再练一次</span>
+          <span class="status-badge bg-retest" id="count-retest">0</span>
+        </button>
+        <button class="btn status-tab" data-status="mastered" onclick="setStatusFilter('mastered')">
+          <span>🏆 已消灭</span>
+          <span class="status-badge bg-mastered" id="count-mastered">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 错题列表区域 -->
+    <main class="main-content">
+      <div id="demo-banner" class="demo-banner hidden">
+        <span>💡 已内置 <b>数学/英语/语文</b> 3道示例题，点卡片即可体验盲测！</span>
+        <button class="btn demo-clear-btn" onclick="clearSampleCards()">清空示例</button>
+      </div>
+
+      <div id="card-list" class="card-list"></div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-emoji" id="empty-emoji">🌈</div>
+        <div class="empty-title" id="empty-title">这里没有错题怪兽啦！</div>
+        <div class="empty-desc" id="empty-desc">点击下方“+ 拍错题”按钮，把新发现的错题怪兽抓进来吧！</div>
+      </div>
+    </main>
+
+    <!-- 底部悬浮拍照按钮 -->
+    <div class="fab-dock">
+      <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" onchange="onPhotoPicked(event)" />
+      <button class="btn fab-btn" onclick="triggerCamera()">
+        <span style="font-size: 20px;">📸</span>
+        <span>+ 拍错题</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       弹窗 1：拍照涂抹遮挡画板 & 错题标签录入
+  ========================================================================= -->
+  <div id="editor-modal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <!-- 顶部操作栏 -->
+      <div class="modal-topbar editor-dark-bar">
+        <button class="btn" style="background:#2C324C;color:#E2E8F0;padding:7px 12px;border-radius:12px;font-size:13px;" onclick="closeEditorModal()">取消</button>
+        <div>
+          <div class="modal-title" style="color:#FFD166;" id="editor-header-title">✨ 涂抹遮住答案和红叉</div>
+          <div class="modal-sub" style="color:#94A3B8;" id="editor-header-sub">手指拖动贴上黄色遮挡胶带</div>
+        </div>
+        <button class="btn" style="background:#06D6A0;color:#063B2C;padding:7px 14px;border-radius:12px;font-size:13px;" id="editor-next-btn" onclick="goToMetadataStep()">下一步 →</button>
+      </div>
+
+      <!-- 步骤 1：手指涂抹画布 -->
+      <div id="editor-step-canvas" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+        <div class="canvas-stage">
+          <div id="peek-badge" class="peek-badge hidden">👀 正在偷看原图（松开恢复遮挡）</div>
+          <canvas id="mask-canvas"></canvas>
+        </div>
+
+        <div class="editor-controls">
+          <div class="brush-row">
+            <label>🖌️ 笔刷粗细</label>
+            <input type="range" id="brush-slider" class="brush-slider" min="12" max="64" value="30" oninput="updateBrushFromSlider(this.value)" />
+            <div class="size-presets">
+              <button class="btn size-btn" onclick="setBrushPreset(16, this)">小</button>
+              <button class="btn size-btn active" onclick="setBrushPreset(30, this)">中</button>
+              <button class="btn size-btn" onclick="setBrushPreset(48, this)">大</button>
+            </div>
+          </div>
+
+          <div class="tool-actions-row">
+            <button class="btn tool-btn" onclick="undoStroke()">↩️ 撤销一笔</button>
+            <button class="btn tool-btn" onclick="clearMaskStrokes()">🧹 重置涂抹</button>
+            <button class="btn tool-btn" id="peek-btn"
+              onpointerdown="startPeekOriginal()"
+              onpointerup="stopPeekOriginal()"
+              onpointerleave="stopPeekOriginal()"
+              onpointercancel="stopPeekOriginal()">👁️ 按住预览对比</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 步骤 2：选择科目与错因标签 -->
+      <div id="editor-step-meta" class="form-scroll hidden">
+        <div class="preview-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;font-weight:900;color:#8A5A00;">🙈 遮挡后盲测效果预览</span>
+            <button class="btn" style="background:#E0F4FC;color:#118AB2;padding:5px 10px;border-radius:10px;font-size:12px;" onclick="backToCanvasStep()">← 返回重涂</button>
+          </div>
+          <img id="masked-preview-img" src="" alt="遮挡图预览" />
+        </div>
+
+        <div>
+          <span class="field-label">1. 选择科目</span>
+          <div class="subject-selector">
+            <button type="button" class="btn subj-choice selected" data-subj="数学" onclick="pickFormSubject('数学')">📐 数学</button>
+            <button type="button" class="btn subj-choice" data-subj="英语" onclick="pickFormSubject('英语')">🔤 英语</button>
+            <button type="button" class="btn subj-choice" data-subj="语文" onclick="pickFormSubject('语文')">📖 语文</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">2. 错因标签（点选即可）</span>
+          <div class="reason-chips" id="reason-chips">
+            <button type="button" class="btn reason-chip selected" onclick="pickReasonTag(this, '粗心算错')">🧮 粗心算错</button>
+            <button type="button" class="btn reason-chip" onclick="pickReasonTag(this, '没看清题')">👀 没看清题</button>
+            <button type="button" class="btn reason-chip" onclick="pickReasonTag(this, '思路卡住')">💡 思路卡住</button>
+            <button type="button" class="btn reason-chip" onclick="pickReasonTag(this, '单词/生字忘了')">✍️ 单词/生字忘了</button>
+            <button type="button" class="btn reason-chip" onclick="pickReasonTag(this, '公式/概念混了')">📚 公式/概念混了</button>
+          </div>
+          <input type="text" id="note-input" class="note-input" placeholder="补充小提醒（可选，例如：忘写单位啦）" />
+        </div>
+
+        <button class="btn save-submit-btn" onclick="saveMistakeRecord()">
+          <span>📥</span><span>收进错题本！</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       弹窗 2：全屏盲测复习与原图对比
+  ========================================================================= -->
+  <div id="practice-modal" class="modal-overlay hidden">
+    <div class="modal-sheet">
+      <div class="modal-topbar">
+        <button class="btn" style="background:#F1F5F9;color:#334155;padding:7px 12px;border-radius:12px;font-size:13px;" onclick="closePracticeModal()">← 返回</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="tag-subj subj-math" id="prac-subj-badge">数学</span>
+          <span class="tag-reason" id="prac-status-badge">🔥 上次错题</span>
+        </div>
+        <button class="btn" style="background:#FFF1F2;color:#E11D48;padding:7px 11px;border-radius:12px;font-size:12px;" onclick="deleteActiveRecord()">🗑️ 删除</button>
+      </div>
+
+      <div class="practice-scroll">
+        <div class="prompt-banner" id="prac-blind-tip">
+          <span style="font-size:22px;">✏️</span>
+          <div><b>盲测挑战：</b>拿草稿纸重新做一遍，做好后点击下方揭晓答案！</div>
+        </div>
+
+        <!-- 题目图片展示卡片（支持在遮挡图与原图间丝滑切换） -->
+        <div class="img-stage-card">
+          <div class="img-stage-top">
+            <div id="img-mode-label" style="font-size:12px;font-weight:900;color:#475569;">🙈 遮挡答案版</div>
+
+            <!-- 揭晓答案后出现的切换胶囊 -->
+            <div id="img-toggle-group" class="toggle-group hidden">
+              <button class="btn toggle-pill active" id="toggle-masked-btn" onclick="switchPracticeImage('masked')">🙈 遮挡图</button>
+              <button class="btn toggle-pill" id="toggle-orig-btn" onclick="switchPracticeImage('original')">👀 原图答案</button>
+            </div>
+
+            <button class="btn zoom-trigger-btn" onclick="openZoomModal()">🔍 放大看图</button>
+          </div>
+
+          <div class="practice-img-wrap" onclick="openZoomModal()">
+            <img id="practice-display-img" src="" alt="题目图片" />
+          </div>
+        </div>
+
+        <!-- 揭晓后显示的错因提醒 -->
+        <div id="prac-memo-card" class="mistake-memo-box hidden">
+          <div style="font-weight:900;margin-bottom:4px;">📌 上次掉进的小陷阱：</div>
+          <div id="prac-memo-text" style="font-weight:700;color:#2B2D42;"></div>
+        </div>
+      </div>
+
+      <div class="practice-footer">
+        <!-- 第一步：盲测揭晓按钮 -->
+        <button id="reveal-answer-btn" class="btn reveal-big-btn" onclick="revealAnswer()">
+          <span style="font-size:19px;">👀</span>
+          <span>查看原图与答案</span>
+        </button>
+
+        <!-- 第二步：三档做题结果反馈 -->
+        <div id="review-actions-box" class="hidden">
+          <div style="text-align:center;font-size:12px;font-weight:800;color:#64748B;margin-bottom:8px;">对照原图后，这次做对了吗？</div>
+          <div class="feedback-grid">
+            <button class="btn fb-btn fb-wrong" onclick="handleReviewOutcome('wrong')">
+              <span style="font-size:20px;">❌</span>
+              <span style="font-size:13px;">又做错了</span>
+              <span style="font-size:10px;opacity:0.85;">置顶重练</span>
+            </button>
+            <button class="btn fb-btn fb-retest" onclick="handleReviewOutcome('retest')">
+              <span style="font-size:20px;">🤔</span>
+              <span style="font-size:13px;" id="retest-btn-label">勉强做对</span>
+              <span style="font-size:10px;opacity:0.85;" id="retest-btn-sub">移入再练一次</span>
+            </button>
+            <button class="btn fb-btn fb-mastered" onclick="handleReviewOutcome('mastered')">
+              <span style="font-size:20px;">🎉</span>
+              <span style="font-size:13px;">彻底掌握</span>
+              <span style="font-size:10px;opacity:0.95;">+10⭐ +1👾</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       弹窗 3：全屏高清缩放看图器
+  ========================================================================= -->
+  <div id="zoom-modal" class="modal-overlay hidden" style="background:rgba(0,0,0,0.95);z-index:65;">
+    <div style="width:100%;height:100%;display:flex;flex-direction:column;">
+      <div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;color:#FFF;background:rgba(0,0,0,0.6);">
+        <span style="font-size:13px;font-weight:800;color:#FFD166;">双指或点按钮放大看清小字</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" style="background:rgba(255,255,255,0.18);color:#FFF;padding:6px 12px;border-radius:10px;" onclick="changeZoom(-0.35)">－</button>
+          <button class="btn" style="background:rgba(255,255,255,0.18);color:#FFF;padding:6px 12px;border-radius:10px;" onclick="changeZoom(0.35)">＋</button>
+          <button class="btn" style="background:#FF6B6B;color:#FFF;padding:6px 14px;border-radius:10px;" onclick="closeZoomModal()">关闭</button>
+        </div>
+      </div>
+      <div style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:16px;">
+        <img id="zoom-target-img" src="" alt="放大预览" style="max-width:100%;max-height:100%;object-fit:contain;transition:transform 0.15s ease;transform:scale(1);" />
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       弹窗 4：JSON 导出备份与导入恢复抽屉
+  ========================================================================= -->
+  <div id="backup-modal" class="modal-overlay hidden" style="z-index:60;">
+    <div class="dialog-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="font-size:17px;font-weight:900;">💾 本地数据备份与恢复</h3>
+        <button class="btn" style="width:30px;height:30px;border-radius:50%;background:#F1F5F9;color:#475569;" onclick="closeBackupModal()">✕</button>
+      </div>
+      <p style="font-size:12px;color:#475569;line-height:1.55;background:#FFF8E7;padding:10px 12px;border-radius:14px;border:1px solid #FDE68A;margin-bottom:14px;">
+        所有错题和高清图片均保存在当前浏览器的 <b>IndexedDB</b> 中，完全离线可用。定期导出 <b>.json</b> 备份文件，换手机或清缓存都不怕丢失！
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn" style="width:100%;padding:14px;border-radius:16px;background:var(--sunny-yellow);color:#3D2800;font-size:14px;" onclick="exportBackup()">
+          <span>📤</span><span>导出备份 (.json)</span>
+        </button>
+        <label class="btn" style="width:100%;padding:14px;border-radius:16px;background:var(--sky-blue-light);color:#0B5C78;border:1.5px solid #9AD8F0;font-size:14px;">
+          <span>📥</span><span>导入恢复 (.json)</span>
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义确认弹窗（替代原生 confirm） -->
+  <div id="confirm-modal" class="modal-overlay hidden" style="z-index:75;">
+    <div class="dialog-card" style="text-align:center;">
+      <div style="font-size:40px;margin-bottom:8px;">🤔</div>
+      <div id="confirm-title" style="font-size:16px;font-weight:900;margin-bottom:6px;">确认操作？</div>
+      <div id="confirm-desc" style="font-size:12px;color:#64748B;margin-bottom:16px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="btn" style="padding:11px;border-radius:14px;background:#F1F5F9;color:#475569;" onclick="resolveConfirm(false)">取消</button>
+        <button class="btn" style="padding:11px;border-radius:14px;background:#FF6B6B;color:#FFFFFF;" onclick="resolveConfirm(true)">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. IndexedDB 离线存储层（支持大容量 Base64 图片持久化）
+     * =========================================================================
+     */
+    const DB_NAME = 'CuotiBattleGrade3DB';
+    const DB_VERSION = 1;
+    const STORE_RECORDS = 'mistakes';
+    const STORE_STATS = 'stats';
+
+    let db = null;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        if (db) return resolve(db);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_RECORDS)) {
+            database.createObjectStore(STORE_RECORDS, { keyPath: 'id' });
+          }
+          if (!database.objectStoreNames.contains(STORE_STATS)) {
+            database.createObjectStore(STORE_STATS, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function getAllRecords() {
+      const database = await initDB();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_RECORDS, 'readonly');
+        const req = tx.objectStore(STORE_RECORDS).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function putRecord(record) {
+      const database = await initDB();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_RECORDS, 'readwrite');
+        tx.objectStore(STORE_RECORDS).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function removeRecord(id) {
+      const database = await initDB();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_RECORDS, 'readwrite');
+        tx.objectStore(STORE_RECORDS).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getStat(key, fallback) {
+      const database = await initDB();
+      return new Promise((resolve) => {
+        const tx = database.transaction(STORE_STATS, 'readonly');
+        const req = tx.objectStore(STORE_STATS).get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : fallback);
+        req.onerror = () => resolve(fallback);
+      });
+    }
+
+    async function setStat(key, value) {
+      const database = await initDB();
+      return new Promise((resolve, reject) => {
+        const tx = database.transaction(STORE_STATS, 'readwrite');
+        tx.objectStore(STORE_STATS).put({ key, value });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 2. 首次访问内置 3 道彩色示例错题（数学 / 英语 / 语文）
+     * =========================================================================
+     */
+    let records = [];
+    let starCount = 0;
+    let currentSubject = '全部';
+    let currentStatus = 'todo'; // 'todo' | 'retest' | 'mastered'
+    let activeRecordId = null;
+    let activeImageView = 'masked'; // 'masked' | 'original'
+    let zoomLevel = 1;
+
+    function buildSampleSVGImages(subject) {
+      // 使用 SVG 转 DataURL 生成色彩鲜明、文字清晰的三年级试卷模拟图（无外部依赖）
+      let origSvg = '';
+      let maskSvg = '';
+
+      if (subject === '数学') {
+        origSvg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400">
+            <rect width="720" height="400" fill="#FFFDF9"/>
+            <g stroke="#E2E8F0" stroke-width="1.5">
+              <line x1="24" y1="65" x2="696" y2="65"/>
+              <line x1="24" y1="120" x2="696" y2="120"/>
+              <line x1="24" y1="175" x2="696" y2="175"/>
+              <line x1="24" y1="230" x2="696" y2="230"/>
+              <line x1="24" y1="285" x2="696" y2="285"/>
+              <line x1="24" y1="340" x2="696" y2="340"/>
+            </g>
+            <rect x="24" y="18" width="190" height="34" rx="10" fill="#E0F4FC"/>
+            <text x="38" y="41" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0E6BA8">三年级数学 · 周长练习</text>
+            <text x="32" y="102" font-family="sans-serif" font-size="23" font-weight="bold" fill="#1E293B">1. 一个长方形花坛，长 14 米，宽 6 米。小明绕着</text>
+            <text x="32" y="152" font-family="sans-serif" font-size="23" font-weight="bold" fill="#1E293B">   花坛跑了 1 圈，一共跑了多少米？</text>
+            <text x="64" y="215" font-family="sans-serif" font-size="25" font-weight="bold" fill="#2563EB">解： 14 + 6 = 20（米）</text>
+            <path d="M405 182 L450 225 M450 182 L405 225" stroke="#EF4444" stroke-width="6" stroke-linecap="round"/>
+            <rect x="56" y="252" width="530" height="44" rx="12" fill="#FEE2E2"/>
+            <text x="72" y="281" font-family="sans-serif" font-size="21" font-weight="bold" fill="#DC2626">订正：忘乘 2 啦！周长 = (14 + 6) × 2 = 40（米）</text>
+          </svg>`;
+        maskSvg = origSvg.replace('</svg>', `
+            <rect x="52" y="180" width="420" height="52" rx="22" fill="#FFD166"/>
+            <rect x="50" y="246" width="545" height="56" rx="22" fill="#FFD166"/>
+            <text x="200" y="213" font-family="sans-serif" font-size="18" font-weight="bold" fill="#7C4A00">🙈 答案已贴胶带遮挡</text>
+          </svg>`);
+      } else if (subject === '英语') {
+        origSvg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400">
+            <rect width="720" height="400" fill="#FFFDF9"/>
+            <g stroke="#E2E8F0" stroke-width="1.5">
+              <line x1="24" y1="65" x2="696" y2="65"/>
+              <line x1="24" y1="130" x2="696" y2="130"/>
+              <line x1="24" y1="195" x2="696" y2="195"/>
+              <line x1="24" y1="260" x2="696" y2="260"/>
+              <line x1="24" y1="325" x2="696" y2="325"/>
+            </g>
+            <rect x="24" y="18" width="190" height="34" rx="10" fill="#F3E8FF"/>
+            <text x="38" y="41" font-family="sans-serif" font-size="18" font-weight="bold" fill="#7E22CE">三年级英语 · 随堂小测</text>
+            <text x="32" y="110" font-family="sans-serif" font-size="24" font-weight="bold" fill="#1E293B">Look! How many ______ can you see?</text>
+            <text x="32" y="172" font-family="sans-serif" font-size="23" font-weight="bold" fill="#334155">A. kite        B. kites        C. a kite</text>
+            <text x="235" y="108" font-family="sans-serif" font-size="24" font-weight="bold" fill="#2563EB">A. kite</text>
+            <path d="M460 142 L500 182 M500 142 L460 182" stroke="#EF4444" stroke-width="6" stroke-linecap="round"/>
+            <rect x="44" y="222" width="560" height="46" rx="12" fill="#FEE2E2"/>
+            <text x="60" y="252" font-family="sans-serif" font-size="21" font-weight="bold" fill="#DC2626">解析：How many 后面要接可数名词复数 B. kites！</text>
+          </svg>`;
+        maskSvg = origSvg.replace('</svg>', `
+            <rect x="220" y="76" width="120" height="42" rx="18" fill="#06D6A0"/>
+            <rect x="448" y="135" width="66" height="54" rx="18" fill="#06D6A0"/>
+            <rect x="38" y="216" width="575" height="58" rx="22" fill="#06D6A0"/>
+            <text x="225" y="252" font-family="sans-serif" font-size="18" font-weight="bold" fill="#053B2C">🙈 答案已贴胶带遮挡</text>
+          </svg>`);
+      } else {
+        origSvg = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400">
+            <rect width="720" height="400" fill="#FFFDF9"/>
+            <g stroke="#E2E8F0" stroke-width="1.5">
+              <line x1="24" y1="65" x2="696" y2="65"/>
+              <line x1="24" y1="130" x2="696" y2="130"/>
+              <line x1="24" y1="195" x2="696" y2="195"/>
+              <line x1="24" y1="260" x2="696" y2="260"/>
+              <line x1="24" y1="325" x2="696" y2="325"/>
+            </g>
+            <rect x="24" y="18" width="190" height="34" rx="10" fill="#DCFCE7"/>
+            <text x="38" y="41" font-family="sans-serif" font-size="18" font-weight="bold" fill="#15803D">三年级语文 · 易错字辨析</text>
+            <text x="32" y="110" font-family="sans-serif" font-size="24" font-weight="bold" fill="#1E293B">选字填空：  【 戴   带 】</text>
+            <text x="32" y="175" font-family="sans-serif" font-size="24" font-weight="bold" fill="#1E293B">1. 每天上学，我都自己（      ）好红领巾。</text>
+            <text x="315" y="174" font-family="sans-serif" font-size="26" font-weight="bold" fill="#2563EB">带</text>
+            <path d="M368 145 L408 185 M408 145 L368 185" stroke="#EF4444" stroke-width="6" stroke-linecap="round"/>
+            <rect x="44" y="225" width="570" height="46" rx="12" fill="#FEE2E2"/>
+            <text x="60" y="255" font-family="sans-serif" font-size="21" font-weight="bold" fill="#DC2626">记忆法：穿在身上、挂在脖子上的要用“戴”（戴红领巾）</text>
+          </svg>`;
+        maskSvg = origSvg.replace('</svg>', `
+            <rect x="304" y="142" width="115" height="46" rx="18" fill="#FFD166"/>
+            <rect x="38" y="218" width="585" height="58" rx="22" fill="#FFD166"/>
+            <text x="235" y="254" font-family="sans-serif" font-size="18" font-weight="bold" fill="#7C4A00">🙈 答案已贴胶带遮挡</text>
+          </svg>`);
+      }
+
+      const toUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+      return {
+        originalImageBase64: toUrl(origSvg),
+        maskedImageBase64: toUrl(maskSvg)
+      };
+    }
+
+    async function bootstrapApp() {
+      await initDB();
+      records = await getAllRecords();
+      starCount = await getStat('starCount', 0);
+      const hasSeeded = await getStat('hasSeededSamples', false);
+
+      if (records.length === 0 && !hasSeeded) {
+        const now = Date.now();
+        const samples = [
+          {
+            id: 'sample_math_01',
+            subject: '数学',
+            status: 'todo',
+            reasonTag: '粗心算错',
+            note: '长方形周长公式忘记乘以2啦',
+            ...buildSampleSVGImages('数学'),
+            correctStreak: 0,
+            createdAt: now,
+            updatedAt: now,
+            isSample: true
+          },
+          {
+            id: 'sample_eng_02',
+            subject: '英语',
+            status: 'todo',
+            reasonTag: '没看清题',
+            note: 'How many 后面要跟名词复数 kites',
+            ...buildSampleSVGImages('英语'),
+            correctStreak: 0,
+            createdAt: now - 1000,
+            updatedAt: now - 1000,
+            isSample: true
+          },
+          {
+            id: 'sample_chn_03',
+            subject: '语文',
+            status: 'todo',
+            reasonTag: '单词/生字忘了',
+            note: '“戴”红领巾和“带”书包要分清',
+            ...buildSampleSVGImages('语文'),
+            correctStreak: 0,
+            createdAt: now - 2000,
+            updatedAt: now - 2000,
+            isSample: true
+          }
+        ];
+        for (const item of samples) {
+          await putRecord(item);
+        }
+        await setStat('hasSeededSamples', true);
+        records = await getAllRecords();
+      }
+
+      renderUI();
+    }
+
+    /**
+     * =========================================================================
+     * 3. 首页仪表盘、等级称号、筛选器与卡片渲染
+     * =========================================================================
+     */
+    function computeLevelBadge(defeated, stars) {
+      if (defeated >= 15 || stars >= 150) return '👑 Lv.4 超级学霸小超人';
+      if (defeated >= 8 || stars >= 80) return '🚀 Lv.3 错题粉碎机';
+      if (defeated >= 3 || stars >= 30) return '⚡ Lv.2 数学小达人';
+      return '🏅 Lv.1 错题小猎手';
+    }
+
+    function renderUI() {
+      const total = records.length;
+      const defeated = records.filter(r => r.status === 'mastered').length;
+      const remaining = total - defeated;
+      const pct = total === 0 ? 0 : Math.round((defeated / total) * 100);
+
+      document.getElementById('stat-stars').textContent = starCount;
+      document.getElementById('stat-defeated').textContent = defeated;
+      document.getElementById('stat-remaining').textContent = remaining;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+      document.getElementById('level-badge').textContent = computeLevelBadge(defeated, starCount);
+      document.getElementById('hero-tip').textContent = remaining > 0
+        ? `还剩 ${remaining} 只小怪兽等你消灭！`
+        : '所有错题怪兽都清零啦！';
+
+      // 示例提示条
+      const hasSamples = records.some(r => r.isSample);
+      document.getElementById('demo-banner').classList.toggle('hidden', !hasSamples);
+
+      // 渲染科目筛选胶囊
+      const subjects = [
+        { key: '全部', label: '全部' },
+        { key: '数学', label: '📐 数学' },
+        { key: '英语', label: '🔤 英语' },
+        { key: '语文', label: '📖 语文' }
+      ];
+      const barEl = document.getElementById('subject-bar');
+      barEl.innerHTML = subjects.map(s => {
+        const unmasteredCount = records.filter(r =>
+          (s.key === '全部' || r.subject === s.key) && r.status !== 'mastered'
+        ).length;
+        const activeCls = currentSubject === s.key ? 'active' : '';
+        return `
+          <button class="btn subj-pill ${activeCls}" onclick="setSubjectFilter('${s.key}')">
+            <span>${s.label}</span>
+            ${unmasteredCount > 0 ? `<span class="pill-count">${unmasteredCount}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      // 渲染状态栏数量与高亮
+      const bySubject = records.filter(r => currentSubject === '全部' || r.subject === currentSubject);
+      document.getElementById('count-todo').textContent = bySubject.filter(r => r.status === 'todo').length;
+      document.getElementById('count-retest').textContent = bySubject.filter(r => r.status === 'retest').length;
+      document.getElementById('count-mastered').textContent = bySubject.filter(r => r.status === 'mastered').length;
+
+      document.querySelectorAll('.status-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.status === currentStatus);
+      });
+
+      // 渲染卡片列表（按 updatedAt 倒序，确保刚错的题置顶）
+      const filtered = bySubject
+        .filter(r => r.status === currentStatus)
+        .sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+
+      const listEl = document.getElementById('card-list');
+      const emptyEl = document.getElementById('empty-state');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        const emptyMap = {
+          todo: ['🎉', '“上次错题”清空啦！', '真棒！所有新错题都已攻克，快去“再练一次”巩固一下吧~'],
+          retest: ['💪', '暂无待巩固的题目', '在“上次错题”中选择“勉强做对”的题目会自动进入这里哦！'],
+          mastered: ['🏆', '荣誉殿堂虚位以待', '每彻底掌握一道错题，就能获得 +10⭐ 并消灭一只怪兽！']
+        };
+        const [em, ti, de] = emptyMap[currentStatus];
+        document.getElementById('empty-emoji').textContent = em;
+        document.getElementById('empty-title').textContent = ti;
+        document.getElementById('empty-desc').textContent = de;
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      const subjClassMap = { '数学': 'subj-math', '英语': 'subj-eng', '语文': 'subj-chn' };
+
+      listEl.innerHTML = filtered.map(item => {
+        const dateText = new Date(item.createdAt).toLocaleDateString('zh-CN', { month: 'numeric', day: 'numeric' });
+        const subjCls = subjClassMap[item.subject] || 'subj-math';
+        const ctaHtml = item.status === 'mastered'
+          ? `<span class="btn q-action-cta cta-mastered">🏆 回顾原题</span>`
+          : `<span class="btn q-action-cta cta-battle">⚔️ 盲测重做</span>`;
+
+        return `
+          <div class="q-card" onclick="openPracticeModal('${item.id}')">
+            <div class="q-card-header">
+              <div class="q-tags-left">
+                <span class="tag-subj ${subjCls}">${item.subject}</span>
+                <span class="tag-reason">${escapeHTML(item.reasonTag)}</span>
+                ${item.isSample ? `<span class="tag-demo">示例</span>` : ''}
+              </div>
+              <span class="q-date">${dateText}</span>
+            </div>
+
+            <div class="q-thumb-box">
+              <img class="q-thumb-img" src="${item.maskedImageBase64}" alt="错题缩略图" />
+              <span class="q-mask-pill">🙈 答案已遮挡</span>
+            </div>
+
+            <div class="q-card-footer">
+              <div class="q-note-preview">${escapeHTML(item.note || '点击卡片开始盲测挑战')}</div>
+              ${ctaHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setSubjectFilter(subj) {
+      currentSubject = subj;
+      renderUI();
+    }
+
+    function setStatusFilter(status) {
+      currentStatus = status;
+      renderUI();
+    }
+
+    async function clearSampleCards() {
+      const sampleItems = records.filter(r => r.isSample);
+      for (const s of sampleItems) {
+        await removeRecord(s.id);
+      }
+      records = await getAllRecords();
+      renderUI();
+      showToast('已清空示例题目，开始拍真题吧！');
+    }
+
+    /**
+     * =========================================================================
+     * 4. 拍照上传、Canvas 自动压缩与手指涂抹遮挡画板（含 touch 事件防滚动）
+     * =========================================================================
+     */
+    let rawBaseImage = null;
+    let compressedOriginalDataUrl = '';
+    let strokes = [];
+    let activeStroke = null;
+    let isPainting = false;
+    let isPeekingOriginal = false;
+    let currentBrushSize = 30;
+    let formSubject = '数学';
+    let formReasonTag = '粗心算错';
+
+    function triggerCamera() {
+      const input = document.getElementById('photo-input');
+      input.value = '';
+      input.click();
+    }
+
+    function onPhotoPicked(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      showToast('正在压缩并加载照片...');
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          // 最大宽度限制 1200px，JPEG 0.8 品质压缩
+          const MAX_WIDTH = 1200;
+          let w = img.width;
+          let h = img.height;
+          if (w > MAX_WIDTH) {
+            h = Math.round((h * MAX_WIDTH) / w);
+            w = MAX_WIDTH;
+          }
+          const offCanvas = document.createElement('canvas');
+          offCanvas.width = w;
+          offCanvas.height = h;
+          const ctx = offCanvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          compressedOriginalDataUrl = offCanvas.toDataURL('image/jpeg', 0.8);
+
+          const readyImg = new Image();
+          readyImg.onload = () => {
+            rawBaseImage = readyImg;
+            openEditorModal();
+          };
+          readyImg.src = compressedOriginalDataUrl;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openEditorModal() {
+      strokes = [];
+      activeStroke = null;
+      isPeekingOriginal = false;
+      document.getElementById('peek-badge').classList.add('hidden');
+      document.getElementById('editor-step-canvas').classList.remove('hidden');
+      document.getElementById('editor-step-meta').classList.add('hidden');
+      document.getElementById('editor-next-btn').classList.remove('hidden');
+      document.getElementById('editor-header-title').textContent = '✨ 涂抹遮住答案和红叉';
+      document.getElementById('editor-header-sub').textContent = '手指拖动贴上黄色遮挡胶带';
+      document.getElementById('editor-modal').classList.remove('hidden');
+
+      requestAnimationFrame(() => {
+        const canvas = document.getElementById('mask-canvas');
+        canvas.width = rawBaseImage.width;
+        canvas.height = rawBaseImage.height;
+        renderMaskCanvas();
+        attachCanvasTouchAndMouseEvents(canvas);
+      });
+    }
+
+    function closeEditorModal() {
+      document.getElementById('editor-modal').classList.add('hidden');
+    }
+
+    function renderMaskCanvas() {
+      const canvas = document.getElementById('mask-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(rawBaseImage, 0, 0);
+
+      // 若用户正在按住“预览对比”，则暂时不画遮挡胶带层
+      if (isPeekingOriginal) return;
+
+      const list = activeStroke ? [...strokes, activeStroke] : strokes;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#FFD166'; // 不透明暖黄贴纸胶带效果
+
+      for (const st of list) {
+        if (!st.points.length) continue;
+        ctx.lineWidth = st.size;
+        ctx.beginPath();
+        ctx.moveTo(st.points[0].x, st.points[0].y);
+        for (let i = 1; i < st.points.length; i++) {
+          ctx.lineTo(st.points[i].x, st.points[i].y);
+        }
+        if (st.points.length === 1) {
+          ctx.lineTo(st.points[0].x + 0.1, st.points[0].y);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function mapClientToCanvas(canvas, clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function attachCanvasTouchAndMouseEvents(canvas) {
+      const beginStroke = (clientX, clientY) => {
+        isPainting = true;
+        const rect = canvas.getBoundingClientRect();
+        const scaleRatio = canvas.width / (rect.width || 360);
+        const pt = mapClientToCanvas(canvas, clientX, clientY);
+        activeStroke = { size: currentBrushSize * scaleRatio, points: [pt] };
+        renderMaskCanvas();
+      };
+
+      const extendStroke = (clientX, clientY) => {
+        if (!isPainting || !activeStroke) return;
+        const pt = mapClientToCanvas(canvas, clientX, clientY);
+        activeStroke.points.push(pt);
+        renderMaskCanvas();
+      };
+
+      const finishStroke = () => {
+        if (!isPainting) return;
+        isPainting = false;
+        if (activeStroke && activeStroke.points.length > 0) {
+          strokes.push(activeStroke);
+        }
+        activeStroke = null;
+        renderMaskCanvas();
+      };
+
+      // 显式绑定 touchstart / touchmove / touchend 并阻止默认滚动
+      canvas.ontouchstart = (e) => {
+        e.preventDefault();
+        if (e.touches.length > 0) {
+          beginStroke(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      };
+      canvas.ontouchmove = (e) => {
+        e.preventDefault();
+        if (e.touches.length > 0) {
+          extendStroke(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      };
+      canvas.ontouchend = (e) => {
+        e.preventDefault();
+        finishStroke();
+      };
+      canvas.ontouchcancel = (e) => {
+        e.preventDefault();
+        finishStroke();
+      };
+
+      // 同步兼容桌面鼠标拖拽
+      canvas.onmousedown = (e) => beginStroke(e.clientX, e.clientY);
+      canvas.onmousemove = (e) => extendStroke(e.clientX, e.clientY);
+      canvas.onmouseup = () => finishStroke();
+      canvas.onmouseleave = () => finishStroke();
+    }
+
+    function updateBrushFromSlider(val) {
+      currentBrushSize = Number(val);
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    function setBrushPreset(size, btnEl) {
+      currentBrushSize = size;
+      document.getElementById('brush-slider').value = size;
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function undoStroke() {
+      if (strokes.length === 0) {
+        showToast('还没有涂抹笔画哦');
+        return;
+      }
+      strokes.pop();
+      renderMaskCanvas();
+    }
+
+    function clearMaskStrokes() {
+      strokes = [];
+      activeStroke = null;
+      renderMaskCanvas();
+    }
+
+    function startPeekOriginal() {
+      isPeekingOriginal = true;
+      document.getElementById('peek-badge').classList.remove('hidden');
+      document.getElementById('peek-btn').classList.add('peek-active');
+      renderMaskCanvas();
+    }
+
+    function stopPeekOriginal() {
+      if (!isPeekingOriginal) return;
+      isPeekingOriginal = false;
+      document.getElementById('peek-badge').classList.add('hidden');
+      document.getElementById('peek-btn').classList.remove('peek-active');
+      renderMaskCanvas();
+    }
+
+    function goToMetadataStep() {
+      isPeekingOriginal = false;
+      renderMaskCanvas();
+      const canvas = document.getElementById('mask-canvas');
+      const maskedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      document.getElementById('masked-preview-img').src = maskedDataUrl;
+
+      // 默认科目同步当前筛选栏
+      const initSubj = ['数学', '英语', '语文'].includes(currentSubject) ? currentSubject : '数学';
+      pickFormSubject(initSubj);
+
+      document.getElementById('editor-step-canvas').classList.add('hidden');
+      document.getElementById('editor-step-meta').classList.remove('hidden');
+      document.getElementById('editor-next-btn').classList.add('hidden');
+      document.getElementById('editor-header-title').textContent = '📝 标记科目与错因';
+      document.getElementById('editor-header-sub').textContent = '以后复习能一眼避开小陷阱';
+    }
+
+    function backToCanvasStep() {
+      document.getElementById('editor-step-meta').classList.add('hidden');
+      document.getElementById('editor-step-canvas').classList.remove('hidden');
+      document.getElementById('editor-next-btn').classList.remove('hidden');
+      document.getElementById('editor-header-title').textContent = '✨ 涂抹遮住答案和红叉';
+      document.getElementById('editor-header-sub').textContent = '手指拖动贴上黄色遮挡胶带';
+    }
+
+    function pickFormSubject(subj) {
+      formSubject = subj;
+      document.querySelectorAll('.subj-choice').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.subj === subj);
+      });
+    }
+
+    function pickReasonTag(btn, tag) {
+      formReasonTag = tag;
+      document.querySelectorAll('.reason-chip').forEach(c => c.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    async function saveMistakeRecord() {
+      const maskedImageBase64 = document.getElementById('masked-preview-img').src;
+      const note = document.getElementById('note-input').value.trim();
+      const now = Date.now();
+
+      const newRecord = {
+        id: 'm_' + now + '_' + Math.random().toString(36).slice(2, 6),
+        subject: formSubject,
+        status: 'todo',
+        reasonTag: formReasonTag,
+        note: note || formReasonTag,
+        originalImageBase64: compressedOriginalDataUrl,
+        maskedImageBase64,
+        correctStreak: 0,
+        createdAt: now,
+        updatedAt: now,
+        isSample: false
+      };
+
+      await putRecord(newRecord);
+      records = await getAllRecords();
+
+      document.getElementById('note-input').value = '';
+      currentSubject = formSubject;
+      currentStatus = 'todo';
+      closeEditorModal();
+      renderUI();
+      showToast('🎉 新错题怪兽已收进本子！');
+    }
+
+    /**
+     * =========================================================================
+     * 5. 全屏盲测练习、原图对比与三阶段复习流转闭环
+     * =========================================================================
+     */
+    function openPracticeModal(id) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+      activeRecordId = id;
+      activeImageView = 'masked';
+
+      const subjClassMap = { '数学': 'subj-math', '英语': 'subj-eng', '语文': 'subj-chn' };
+      const subjBadge = document.getElementById('prac-subj-badge');
+      subjBadge.textContent = item.subject;
+      subjBadge.className = `tag-subj ${subjClassMap[item.subject] || 'subj-math'}`;
+
+      const statusTextMap = {
+        todo: '🔥 上次错题',
+        retest: '🔄 再练一次',
+        mastered: '🏆 已消灭'
+      };
+      document.getElementById('prac-status-badge').textContent = statusTextMap[item.status] || '🔥 上次错题';
+
+      // 初始进入盲测遮挡模式
+      document.getElementById('practice-display-img').src = item.maskedImageBase64;
+      document.getElementById('img-mode-label').textContent = '🙈 遮挡答案版';
+      document.getElementById('img-mode-label').classList.remove('hidden');
+      document.getElementById('img-toggle-group').classList.add('hidden');
+      document.getElementById('prac-blind-tip').classList.remove('hidden');
+      document.getElementById('prac-memo-card').classList.add('hidden');
+      document.getElementById('reveal-answer-btn').classList.remove('hidden');
+      document.getElementById('review-actions-box').classList.add('hidden');
+
+      // 根据当前状态动态调整“勉强做对”的提示文案
+      if (item.status === 'retest' || item.correctStreak >= 1) {
+        document.getElementById('retest-btn-label').textContent = '再次做对';
+        document.getElementById('retest-btn-sub').textContent = '升级为已消灭!';
+      } else {
+        document.getElementById('retest-btn-label').textContent = '勉强做对';
+        document.getElementById('retest-btn-sub').textContent = '移入再练一次';
+      }
+
+      document.getElementById('practice-modal').classList.remove('hidden');
+    }
+
+    function closePracticeModal() {
+      document.getElementById('practice-modal').classList.add('hidden');
+      activeRecordId = null;
+    }
+
+    function revealAnswer() {
+      const item = records.find(r => r.id === activeRecordId);
+      if (!item) return;
+
+      document.getElementById('prac-blind-tip').classList.add('hidden');
+      document.getElementById('img-mode-label').classList.add('hidden');
+      document.getElementById('img-toggle-group').classList.remove('hidden');
+
+      // 切换显示原图答案
+      switchPracticeImage('original');
+
+      document.getElementById('prac-memo-text').textContent =
+        `【${item.reasonTag}】${item.note && item.note !== item.reasonTag ? ' — ' + item.note : ''}`;
+      document.getElementById('prac-memo-card').classList.remove('hidden');
+
+      document.getElementById('reveal-answer-btn').classList.add('hidden');
+      document.getElementById('review-actions-box').classList.remove('hidden');
+    }
+
+    function switchPracticeImage(mode) {
+      const item = records.find(r => r.id === activeRecordId);
+      if (!item) return;
+      activeImageView = mode;
+
+      document.getElementById('practice-display-img').src =
+        mode === 'original' ? item.originalImageBase64 : item.maskedImageBase64;
+      document.getElementById('toggle-masked-btn').classList.toggle('active', mode === 'masked');
+      document.getElementById('toggle-orig-btn').classList.toggle('active', mode === 'original');
+    }
+
+    async function handleReviewOutcome(outcome) {
+      const idx = records.findIndex(r => r.id === activeRecordId);
+      if (idx === -1) return;
+      const item = { ...records[idx] };
+      item.updatedAt = Date.now();
+
+      if (outcome === 'wrong') {
+        item.status = 'todo';
+        item.correctStreak = 0;
+        await putRecord(item);
+        records[idx] = item;
+        closePracticeModal();
+        renderUI();
+        showToast('没关系，再攻克一次！已置顶到“上次错题” 💪');
+      } else if (outcome === 'retest') {
+        if (item.status === 'retest' || item.correctStreak >= 1) {
+          // 已在“再练一次”队列且再次做对 -> 晋升为彻底掌握！
+          const wasMastered = item.status === 'mastered';
+          item.status = 'mastered';
+          item.correctStreak = 2;
+          if (!wasMastered) {
+            starCount += 10;
+            await setStat('starCount', starCount);
+          }
+          await putRecord(item);
+          records[idx] = item;
+          closePracticeModal();
+          renderUI();
+          fireConfettiCelebration();
+          showToast('🌟 连续两次做对，晋升彻底掌握！+10⭐ +1👾');
+        } else {
+          item.status = 'retest';
+          item.correctStreak = 1;
+          await putRecord(item);
+          records[idx] = item;
+          closePracticeModal();
+          renderUI();
+          showToast('👍 很棒！已移入“再练一次”，下次再巩固一遍~');
+        }
+      } else if (outcome === 'mastered') {
+        const wasMastered = item.status === 'mastered';
+        item.status = 'mastered';
+        item.correctStreak = Math.max(2, (item.correctStreak || 0) + 1);
+        if (!wasMastered) {
+          starCount += 10;
+          await setStat('starCount', starCount);
+        }
+        await putRecord(item);
+        records[idx] = item;
+        closePracticeModal();
+        renderUI();
+        fireConfettiCelebration();
+        showToast(wasMastered ? '🏆 依然稳稳掌握！' : '🎉 太棒啦！消灭错题怪兽，奖励 +10⭐ +1👾！');
+      }
+    }
+
+    async function deleteActiveRecord() {
+      if (!activeRecordId) return;
+      const confirmed = await showConfirmDialog('删除这道错题？', '删除后无法恢复（除非之前导出过备份文件）。');
+      if (!confirmed) return;
+      await removeRecord(activeRecordId);
+      records = await getAllRecords();
+      closePracticeModal();
+      renderUI();
+      showToast('已删除该错题');
+    }
+
+    /**
+     * =========================================================================
+     * 6. 高清图片放大查看器
+     * =========================================================================
+     */
+    function openZoomModal() {
+      const item = records.find(r => r.id === activeRecordId);
+      if (!item) return;
+      zoomLevel = 1;
+      const img = document.getElementById('zoom-target-img');
+      img.style.transform = 'scale(1)';
+      img.src = activeImageView === 'original' ? item.originalImageBase64 : item.maskedImageBase64;
+      document.getElementById('zoom-modal').classList.remove('hidden');
+    }
+
+    function changeZoom(delta) {
+      zoomLevel = Math.min(3.2, Math.max(0.7, +(zoomLevel + delta).toFixed(2)));
+      document.getElementById('zoom-target-img').style.transform = `scale(${zoomLevel})`;
+    }
+
+    function closeZoomModal() {
+      document.getElementById('zoom-modal').classList.add('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 7. JSON 数据导出备份与导入恢复
+     * =========================================================================
+     */
+    function openBackupModal() {
+      document.getElementById('backup-modal').classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backup-modal').classList.add('hidden');
+    }
+
+    function exportBackup() {
+      try {
+        const exportObj = {
+          app: 'CuotiBattleGrade3',
+          exportedAt: new Date().toISOString(),
+          starCount,
+          records
+        };
+        const blob = new Blob([JSON.stringify(exportObj)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `错题大作战备份_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('✅ 备份文件 (.json) 已下载！');
+      } catch (err) {
+        showToast('导出失败，请重试');
+      }
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.records)) {
+            throw new Error('Invalid format');
+          }
+          for (const rec of parsed.records) {
+            if (rec.id && rec.maskedImageBase64) {
+              await putRecord(rec);
+            }
+          }
+          if (typeof parsed.starCount === 'number') {
+            starCount = Math.max(starCount, parsed.starCount);
+            await setStat('starCount', starCount);
+          }
+          records = await getAllRecords();
+          closeBackupModal();
+          renderUI();
+          showToast(`🎉 成功导入恢复 ${parsed.records.length} 道错题！`);
+        } catch (err) {
+          showToast('❌ 备份文件格式无效，导入失败');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /**
+     * =========================================================================
+     * 8. 纯 Canvas 五彩纸屑与星星庆祝动画 & 通用提示组件
+     * =========================================================================
+     */
+    function fireConfettiCelebration() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const palette = ['#FFD166', '#FF6B6B', '#06D6A0', '#118AB2', '#F4A261', '#A855F7'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: canvas.width * 0.5 + (Math.random() - 0.5) * 140,
+        y: canvas.height * 0.55,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -Math.random() * 17 - 7,
+        size: Math.random() * 9 + 6,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        angle: Math.random() * 360,
+        spin: (Math.random() - 0.5) * 14,
+        star: Math.random() > 0.45
+      }));
+
+      let tick = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let visible = 0;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.48;
+          p.angle += p.spin;
+          if (p.y < canvas.height + 30) visible++;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          if (p.star) {
+            ctx.font = `${Math.round(p.size * 2)}px sans-serif`;
+            ctx.fillText('⭐', -p.size, p.size);
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          }
+          ctx.restore();
+        }
+        tick++;
+        if (visible > 0 && tick < 145) {
+          requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    let toastTimeout = null;
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    let confirmCallback = null;
+    function showConfirmDialog(title, desc) {
+      return new Promise((resolve) => {
+        confirmCallback = resolve;
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      });
+    }
+
+    function resolveConfirm(val) {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      if (confirmCallback) {
+        confirmCallback(val);
+        confirmCallback = null;
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrapApp);
+  </script>
+</body>
+</html>
